@@ -1,7 +1,8 @@
 // ===== CONFIGURAÇÃO =====
 // Coloque aqui o WhatsApp da Garra com 55 + DDD + número, só dígitos. Ex.: '5511999990000'
-// Vazio: o WhatsApp abre com a mensagem pronta e pede para escolher o contato.
+// Vazio: os botões mandam por e-mail. Com número: o WhatsApp vira o botão principal.
 const WHATSAPP = '';
+const EMAIL = 'suportesgarra@gmail.com';
 
 {
 const $ = id => document.getElementById(id);
@@ -126,6 +127,9 @@ const simula = () => {
 /* ---------- Catálogo (dados em produtos.js) ---------- */
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const linkZap = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const linkMail = (t, assunto) => `mailto:${EMAIL}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(t.replace(/\n/g, '\r\n'))}`;
+const linkContato = (t, assunto) => WHATSAPP ? linkZap(t) : linkMail(t, assunto);
+$('zap').hidden = !WHATSAPP; $('mail').className = WHATSAPP ? 'txt' : 'bt';
 const acha = id => PRODUTOS.find(p => p.id === id);
 const ver = p => p.historia || '#suporte-' + p.id;
 const foto1 = p => p.fotos?.[0] ? `<img src="${esc(p.fotos[0][0])}" alt="${esc(p.fotos[0][1])}" loading="lazy">` : '';
@@ -133,7 +137,7 @@ const total = PRODUTOS.length + (MOSTRAR_EM_BREVE ? 1 : 0);
 $('grade').innerHTML = PRODUTOS.map(p => `<article class="pr${p.destaque ? ' gr' : ''}"><div class="im">${foto1(p)}</div><div class="t"><h3>${esc(p.nome)}</h3><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}
   <div class="a"><button class="bt" type="button" data-pede="${esc(p.id)}">Quero este</button><a class="vaz" href="${esc(ver(p))}">${p.historia ? 'Ver funcionando' : 'Ver detalhes'}</a></div></div></article>`).join('') +
   (MOSTRAR_EM_BREVE ? `<article class="pr br${total === 2 ? ' so' : ''}"><div class="im"><img src="pantera.jpg" alt="" loading="lazy"></div><div class="t"><h3>Vem mais suporte por aí</h3><p>Novos modelos estão a caminho. Conte o que você quer prender na parede e avisamos quando sair.</p>
-  <div class="a"><a class="bt pt" target="_blank" rel="noopener" href="${linkZap('Oi! Quero saber dos próximos suportes da Garra. Eu queria um suporte para: ')}">Quero ser avisado</a></div></div></article>` : '');
+  <div class="a"><a class="bt pt"${WHATSAPP ? ' target="_blank" rel="noopener"' : ''} href="${linkContato('Oi! Quero saber dos próximos suportes da Garra. Eu queria um suporte para: ', 'Quero saber dos próximos suportes')}">Quero ser avisado</a></div></div></article>` : '');
 $('rod').innerHTML = PRODUTOS.map(p => `<a href="${esc(ver(p))}">${esc(p.nome)}</a>`).join('');
 
 // detalhes de um suporte que não tem apresentação própria: endereço #suporte-id
@@ -168,7 +172,7 @@ const pedido = () => {
   const c = $('cidade').value.trim(), sel = PRODUTOS.filter(p => qtd[p.id] > 0), bike = sel.some(p => p.usa === 'bike');
   $('fbike').hidden = !bike;
   texto = sel.length ? `Oi! Quero fazer um pedido na Garra:\n${sel.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${bike ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o valor e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
-  $('msg').textContent = texto; $('zap').href = linkZap(texto);
+  $('msg').textContent = texto; $('zap').href = linkZap(texto); $('mail').href = linkMail(texto, sel.length ? 'Pedido no site da Garra' : 'Dúvida sobre os suportes');
 };
 const poe = (id, q) => { if (!(id in qtd)) return; qtd[id] = lim(q); $('q-' + id).value = qtd[id]; pedido(); };
 $('parede').addEventListener('input', simula);

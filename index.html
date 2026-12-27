@@ -197,7 +197,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
   <div><h2>A peça de verdade, abrindo e travando na mão</h2>
   <p style="margin-top:18px">Toque em um momento para ir direto até ele.</p>
   <ol class="caps" id="caps"></ol></div>
-  <div class="q"><video id="v" src="video.mp4?v=4" poster="video.jpg" muted loop playsinline preload="metadata" aria-label="Vídeo com música: uma pessoa solta o manípulo, gira o braço, trava aberto e recolhe de volta na parede"></video><div class="vbs"><button class="bt pt" id="vb" type="button">Reproduzir</button><button class="bt" id="vs" type="button" aria-pressed="false">Ligar a música</button></div></div>
+  <div class="q"><video id="v" src="video.mp4?v=5" poster="video.jpg" muted loop playsinline preload="metadata" aria-label="Vídeo com música: uma pessoa solta o manípulo, gira o braço, trava aberto e recolhe de volta na parede"></video><div class="vbs"><button class="bt pt" id="vb" type="button">Reproduzir</button><button class="bt" id="vs" type="button" aria-pressed="false">Ligar a música</button></div></div>
 </div></section>
 
 <style>
@@ -244,6 +244,7 @@ fieldset{border:0;padding:0;margin:0}
 .ped input[type=text]{width:100%;height:52px;border:2px solid #000;background:none;padding:0 14px;font-size:17px;border-radius:0}.ped input::placeholder{color:#5a4600}
 .msg{background:#000;color:#fff;padding:clamp(22px,3vw,40px)}
 .msg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:18px;margin:14px 0 26px}
+.msg [hidden]{display:none}.msg a.txt{display:inline-flex;align-items:center;text-decoration:none}.msg .ou{margin-top:20px;color:#dcdcdc}.msg .ou a,.fale a{color:#fff;font-weight:600;overflow-wrap:anywhere;text-underline-offset:4px}.msg .ou a:hover,.fale a:hover{color:var(--ouro)}
 .msg .a{display:flex;flex-wrap:wrap;gap:12px}.msg .txt{background:none;border:2px solid #fff;min-height:54px;padding:8px 20px;cursor:pointer;font-weight:600}.msg .txt:hover{border-color:var(--ouro);color:var(--ouro)}
 .duv{background:#000;padding:clamp(64px,8vw,110px) var(--gut)}
 .duv>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(24px,5vw,80px)}
@@ -263,7 +264,7 @@ footer img{width:min(300px,70vw)}footer p{color:#cfcfcf}
     <fieldset><legend>Sua parede é de quê?</legend><div class="op" id="mat"></div></fieldset>
     <div><label for="cidade">Cidade para entrega</label><input type="text" id="cidade" autocomplete="address-level2" placeholder="Cidade e estado"></div>
   </form>
-  <div class="msg"><h3>Sua mensagem</h3><pre id="msg"></pre><div class="a"><a class="bt" id="zap" href="https://wa.me/" target="_blank" rel="noopener">Pedir no WhatsApp</a><button class="txt" id="copia" type="button">Copiar mensagem</button></div></div>
+  <div class="msg"><h3>Sua mensagem</h3><pre id="msg"></pre><div class="a"><a class="bt" id="zap" href="https://wa.me/" target="_blank" rel="noopener" hidden>Pedir no WhatsApp</a><a class="bt" id="mail" href="mailto:suportesgarra@gmail.com">Pedir por e-mail</a><button class="txt" id="copia" type="button">Copiar mensagem</button></div><p class="ou">Se preferir, copie a mensagem e envie para <a href="mailto:suportesgarra@gmail.com">suportesgarra@gmail.com</a></p></div>
 </div></section>
 
 <section class="duv" id="duvidas"><div><h2>Antes de furar a parede</h2><div>
@@ -272,11 +273,11 @@ footer img{width:min(300px,70vw)}footer p{color:#cfcfcf}
   <details><summary>Posso instalar em drywall?</summary><p>Só com a fixação certa: direto no montante metálico, em um reforço de madeira por dentro ou com bucha própria para carga. Na dúvida, chame um instalador.</p></details>
   <details><summary>Em que altura coloco?</summary><p>Na altura em que você levanta a bike sem esforço. Marque primeiro um braço, apoie a bike, nivele e só então marque o segundo.</p></details>
 </div></div></section>
-<footer><div><img src="logo.jpg" alt="Garra Suportes" loading="lazy"><nav class="rod" id="rod" aria-label="Suportes"></nav><a class="bt" href="#pedido">Quero o meu</a></div></footer>
+<footer><div><img src="logo.jpg" alt="Garra Suportes" loading="lazy"><nav class="rod" id="rod" aria-label="Suportes"></nav><p class="fale">Fale com a gente<br><a href="mailto:suportesgarra@gmail.com">suportesgarra@gmail.com</a></p><a class="bt" href="#pedido">Quero o meu</a></div></footer>
 
-<script src="produtos.js?v=4"></script>
-<script src="site.js?v=4"></script>
+<script src="produtos.js?v=5"></script>
+<script src="site.js?v=5"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="suporte3d.js?v=4"></script>
+<script src="suporte3d.js?v=5"></script>
 </body>
 </html>
