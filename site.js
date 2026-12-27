@@ -2,7 +2,7 @@
 // Coloque aqui o WhatsApp da Garra com 55 + DDD + número, só dígitos. Ex.: '5511999990000'
 // Vazio: os botões mandam por e-mail. Com número: o WhatsApp vira o botão principal.
 const WHATSAPP = '';
-const EMAIL = 'suportesgarra@gmail.com';
+const EMAIL = EMAIL_LOJA;
 
 {
 const $ = id => document.getElementById(id);
@@ -168,10 +168,15 @@ const qtd = Object.fromEntries(PRODUTOS.map((p, i) => [p.id, i ? 0 : 1]));
 const conta = (p, q) => `${q} ${(p.conta || ['unidade', 'unidades'])[q === 1 ? 0 : 1]}`;
 $('itens').innerHTML = PRODUTOS.map(p => `<div class="item"><label for="q-${esc(p.id)}">${esc(p.nome)}<small>Número de ${esc((p.conta || ['', 'unidades'])[1])}</small></label><div class="cont"><button type="button" data-d="-1" data-id="${esc(p.id)}" aria-label="Diminuir ${esc(p.nome)}">−</button><input id="q-${esc(p.id)}" data-id="${esc(p.id)}" type="number" inputmode="numeric" min="0" max="50"><button type="button" data-d="1" data-id="${esc(p.id)}" aria-label="Aumentar ${esc(p.nome)}">+</button></div></div>`).join('');
 let texto = '';
+window.GARRA = {
+  itens: () => PRODUTOS.map(p => ({ id: p.id, qtd: qtd[p.id] })),
+  detalhes: () => (PRODUTOS.some(p => qtd[p.id] > 0 && p.usa === 'bike') ? `Bike: ${val('pbike')}. ` : '') + `Parede: ${val('pmat')}`
+};
 const pedido = () => {
   const c = $('cidade').value.trim(), sel = PRODUTOS.filter(p => qtd[p.id] > 0), bike = sel.some(p => p.usa === 'bike');
   $('fbike').hidden = !bike;
   texto = sel.length ? `Oi! Quero fazer um pedido na Garra:\n${sel.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${bike ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o ${sel.every(p => p.preco) ? 'frete' : 'valor'} e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
+  dispatchEvent(new Event('garra:itens'));
   $('msg').textContent = texto; $('zap').href = linkZap(texto); $('mail').href = linkMail(texto, sel.length ? 'Pedido no site da Garra' : 'Dúvida sobre os suportes');
 };
 const poe = (id, q) => { if (!(id in qtd)) return; qtd[id] = lim(q); $('q-' + id).value = qtd[id]; pedido(); };

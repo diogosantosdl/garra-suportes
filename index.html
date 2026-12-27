@@ -6,12 +6,12 @@
 <meta name="description" content="Suporte de parede dobrável para bicicleta, em madeira, aço e couro. Abre, trava, segura a bike e recolhe rente à parede.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.png">
-<link rel="canonical" href="https://diogosantosdl.github.io/garra-suportes/">
+<link rel="canonical" href="https://garra-suportes.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Garra Suportes">
 <meta property="og:description" content="Agarra a sua bike na parede. E recolhe quando ela sai.">
-<meta property="og:url" content="https://diogosantosdl.github.io/garra-suportes/">
-<meta property="og:image" content="https://diogosantosdl.github.io/garra-suportes/compartilhar.jpg">
+<meta property="og:url" content="https://garra-suportes.netlify.app/">
+<meta property="og:image" content="https://garra-suportes.netlify.app/compartilhar.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <style>
@@ -156,7 +156,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
     <li><div class="cx"><h2>Solte o manípulo</h2><p>O parafuso recartilhado em cima da base gira na mão. Nada de caçar chave na gaveta.</p></div></li>
     <li><div class="cx"><h2>Abra os braços</h2><p>Cada braço gira no próprio eixo e aponta para a frente, até ficar reto em relação à parede.</p></div></li>
     <li><div class="cx"><h2>Aperte e trave</h2><p>O manípulo desce e prende a ponta de metal do braço dentro da base. Pronto, ele não gira mais.</p></div></li>
-    <li><div class="cx"><h2>Pendure a bike</h2><p>O tubo de cima do quadro descansa sobre as faixas de couro, longe da madeira e do metal. O suporte aguenta até 15 kg.</p><button class="bt pt" id="tira" type="button">Tirar a bike</button></div></li>
+    <li><div class="cx"><h2>Pendure a bike</h2><p>O tubo de cima do quadro descansa sobre as faixas de couro, longe da madeira e do metal. O par aguenta até 15 kg.</p><button class="bt pt" id="tira" type="button">Tirar a bike</button></div></li>
   </ol>
 </section>
 
@@ -198,7 +198,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
   <div><h2>A peça de verdade, abrindo e travando na mão</h2>
   <p style="margin-top:18px">Toque em um momento para ir direto até ele.</p>
   <ol class="caps" id="caps"></ol></div>
-  <div class="q"><video id="v" src="video.mp4?v=6" poster="video.jpg" muted loop playsinline preload="metadata" aria-label="Vídeo com música: uma pessoa solta o manípulo, gira o braço, trava aberto e recolhe de volta na parede"></video><div class="vbs"><button class="bt pt" id="vb" type="button">Reproduzir</button><button class="bt" id="vs" type="button" aria-pressed="false">Ligar a música</button></div></div>
+  <div class="q"><video id="v" src="video.mp4?v=9" poster="video.jpg" muted loop playsinline preload="metadata" aria-label="Vídeo com música: uma pessoa solta o manípulo, gira o braço, trava aberto e recolhe de volta na parede"></video><div class="vbs"><button class="bt pt" id="vb" type="button">Reproduzir</button><button class="bt" id="vs" type="button" aria-pressed="false">Ligar a música</button></div></div>
 </div></section>
 
 <style>
@@ -247,6 +247,14 @@ fieldset{border:0;padding:0;margin:0}
 .msg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:18px;margin:14px 0 26px}
 .msg [hidden]{display:none}.msg a.txt{display:inline-flex;align-items:center;text-decoration:none}.msg .ou{margin-top:20px;color:#dcdcdc}.msg .ou a,.fale a{color:#fff;font-weight:600;overflow-wrap:anywhere;text-underline-offset:4px}.msg .ou a:hover,.fale a:hover{color:var(--ouro)}
 .msg .a{display:flex;flex-wrap:wrap;gap:12px}.msg .txt{background:none;border:2px solid #fff;min-height:54px;padding:8px 20px;cursor:pointer;font-weight:600}.msg .txt:hover{border-color:var(--ouro);color:var(--ouro)}
+.msg[hidden]{display:none}.comp label{display:block;margin:0 0 6px;font-weight:600;font-size:16px}.comp input:not([type=radio]):not([type=checkbox]){width:100%;height:50px;border:2px solid #8a8a8a;background:#000;color:#fff;padding:0 12px;font-size:17px;border-radius:0}.comp input:focus{border-color:var(--ouro);outline:0}.ped .comp input::placeholder{color:#a8a8a8}
+.comp .cep{display:flex;gap:10px;align-items:flex-end;margin-top:18px}.comp .cep>div{flex:1}.msg .cep .txt{min-height:50px}
+.ops{display:grid;gap:8px;margin-top:14px}.ped .ops label{display:flex;gap:12px;align-items:center;justify-content:flex-start;padding:12px 14px;border:2px solid #5a5a5a;margin:0;cursor:pointer;font-weight:400;line-height:1.35}.ops label:has(:checked){border-color:var(--ouro)}.ops b{margin-left:auto;white-space:nowrap;min-width:max-content}
+@media(min-width:821px){.ped form{position:sticky;top:96px}}.comp [type=radio],.comp [type=checkbox]{width:22px;height:22px;accent-color:var(--ouro);flex:none;margin:0}
+.end:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}.end .l{grid-column:1/-1}.ped .end .conf{display:flex;gap:12px;align-items:flex-start;justify-content:flex-start;font-weight:400;line-height:1.4;margin-top:4px}
+.soma{margin:22px 0 0}.soma div{display:flex;justify-content:space-between;padding:7px 0}.soma dd{margin:0;font-variant-numeric:tabular-nums}.soma .t{border-top:1px solid #5a5a5a;font-size:24px;font-weight:700;margin-top:6px;padding-top:12px}
+.erro{min-height:1.5em;margin:8px 0}.erro.ruim{color:#ff9d8a;font-weight:600}.comp .bt{width:100%}.comp .bt:disabled,.comp .txt:disabled{opacity:.55;cursor:wait}.mini{font-size:15px;color:#cfcfcf;margin-top:16px}.mini a{color:#fff}.lk{background:none;border:0;padding:12px 0;color:#fff;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.lk:hover{color:var(--ouro)}.teste{background:var(--ouro);color:#000;padding:8px 12px;font-weight:600;margin-top:12px}
+.rodinfo{max-width:1240px;margin:26px auto 0;padding-top:18px;border-top:1px solid #3a3a3a;font-size:15px;color:#cfcfcf;display:flex;flex-wrap:wrap;gap:6px 28px}.rodinfo a{color:#cfcfcf}
 .duv{background:#000;padding:clamp(64px,8vw,110px) var(--gut)}
 .duv>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(24px,5vw,80px)}
 details{border-bottom:1px solid #3a3a3a}summary{cursor:pointer;padding:20px 40px 20px 0;font-size:20px;font-weight:600;list-style:none;position:relative}
@@ -263,25 +271,37 @@ footer img{width:min(300px,70vw)}footer p{color:#cfcfcf}
     <div class="itens" id="itens" role="group" aria-label="Suportes e quantidades"></div>
     <fieldset id="fbike"><legend>Tipo de bike</legend><div class="op" id="tipos2"></div></fieldset>
     <fieldset><legend>Sua parede é de quê?</legend><div class="op" id="mat"></div></fieldset>
-    <div><label for="cidade">Cidade para entrega</label><input type="text" id="cidade" autocomplete="address-level2" placeholder="Cidade e estado"></div>
+    <div id="campocidade"><label for="cidade">Cidade para entrega</label><input type="text" id="cidade" autocomplete="address-level2" placeholder="Cidade e estado"></div>
   </form>
-  <div class="msg"><h3>Sua mensagem</h3><pre id="msg"></pre><div class="a"><a class="bt" id="zap" href="https://wa.me/" target="_blank" rel="noopener" hidden>Pedir no WhatsApp</a><a class="bt" id="mail" href="mailto:suportesgarra@gmail.com">Pedir por e-mail</a><button class="txt" id="copia" type="button">Copiar mensagem</button></div><p class="ou">Se preferir, copie a mensagem e envie para <a href="mailto:suportesgarra@gmail.com">suportesgarra@gmail.com</a></p></div>
+  <div class="msg comp" id="compra" hidden><h3>Entrega e pagamento</h3>
+    <p class="teste" id="cteste" hidden>Loja em modo de teste: nenhum pagamento é real.</p>
+    <div class="cep"><div><label for="ccep">CEP de entrega</label><input id="ccep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></div><button class="txt" type="button" id="ccalc">Calcular frete</button></div>
+    <div class="ops" id="cops" role="radiogroup" aria-label="Opções de entrega"></div>
+    <div class="end" id="cend" hidden><div class="l"><label for="cnome">Nome completo</label><input id="cnome" autocomplete="name" required maxlength="120"></div><div class=""><label for="cemail">E-mail</label><input id="cemail" type="email" autocomplete="email" required maxlength="120"></div><div class=""><label for="cfone">Telefone com DDD</label><input id="cfone" type="tel" autocomplete="tel" required minlength="10" maxlength="20"></div><div class="l"><label for="crua">Rua</label><input id="crua" autocomplete="address-line1" required maxlength="120"></div><div class=""><label for="cnum">Número</label><input id="cnum" required maxlength="12"></div><div class=""><label for="ccomp">Complemento (opcional)</label><input id="ccomp" maxlength="60"></div><div class="l"><label for="cbairro">Bairro</label><input id="cbairro" required maxlength="80"></div><div class=""><label for="ccidade">Cidade</label><input id="ccidade" autocomplete="address-level2" required maxlength="80"></div><div class=""><label for="cuf">Estado (sigla)</label><input id="cuf" autocomplete="address-level1" required maxlength="2" pattern="[A-Za-z]{2}"></div>
+      <label class="conf l" for="cconf"><input type="checkbox" id="cconf" required><span>Entendi que o par aguenta até 15 kg e que o quadro precisa ter o tubo de cima.</span></label></div>
+    <dl class="soma"><div><dt>Suportes</dt><dd id="sprod"></dd></div><div><dt>Frete</dt><dd id="sfrete"></dd></div><div class="t"><dt>Total</dt><dd id="stot"></dd></div></dl>
+    <p class="erro" id="cerro" role="status"></p>
+    <button class="bt" type="button" id="cpaga">Pagar com Mercado Pago</button>
+    <p class="mini"><span id="cvend"></span>. Pix ou cartão na página segura do Mercado Pago. Você tem 7 dias para desistir depois de receber. <a href="politicas.html">Entrega, trocas e privacidade</a></p>
+    <button class="lk" type="button" id="cmail">Prefiro pedir por e-mail</button></div>
+  <div class="msg" id="painelmsg"><h3>Sua mensagem</h3><pre id="msg"></pre><div class="a"><a class="bt" id="zap" href="https://wa.me/" target="_blank" rel="noopener" hidden>Pedir no WhatsApp</a><a class="bt" id="mail" href="mailto:suportesgarra@gmail.com">Pedir por e-mail</a><button class="txt" id="copia" type="button">Copiar mensagem</button></div><p class="ou">Se preferir, copie a mensagem e envie para <a href="mailto:suportesgarra@gmail.com">suportesgarra@gmail.com</a></p><button class="lk" type="button" id="volta" hidden>Voltar para a compra pelo site</button></div>
 </div></section>
 
 <section class="duv" id="duvidas"><div><h2>Dúvidas antes de comprar</h2><div>
   <details open><summary>O dobrável serve em qualquer bike?</summary><p>Ele segura a bicicleta pelo tubo de cima do quadro. Se a sua tem quadro rebaixado, sem esse tubo, ou um tubo muito inclinado, mande uma foto junto com o pedido.</p></details>
-  <details open><summary>Quanto peso o dobrável aguenta?</summary><p>Até 15 kg. Pese a bike do jeito que vai pendurar, com bagageiro, cadeirinha e acessórios. Bikes elétricas costumam passar desse limite: não pendure a sua sem conferir o peso.</p></details>
-  <details><summary>Como funciona o frete?</summary><p>O valor depende da sua região. Informe a cidade no pedido e respondemos com o frete e o prazo antes de você pagar.</p></details>
+  <details open><summary>Quanto peso o dobrável aguenta?</summary><p>O par aguenta até 15 kg. Pese a bike do jeito que vai pendurar, com bagageiro, cadeirinha e acessórios. Bikes elétricas costumam passar desse limite: não pendure a sua sem conferir o peso.</p></details>
+  <details><summary>Como funciona o frete?</summary><p>O valor depende da sua região. Você fica sabendo do frete e do prazo antes de pagar.</p></details>
   <details><summary>E se eu me arrepender da compra?</summary><p>Você pode desistir em até 7 dias depois de receber, sem explicar o motivo, e recebe de volta o que pagou, frete incluído. Basta escrever para suportesgarra@gmail.com.</p></details>
   <details><summary>Precisa furar?</summary><p>Precisa. Cada base é parafusada na parede. Use bucha e parafuso próprios para o seu tipo de parede e confira se não passa cano ou fio no local.</p></details>
   <details><summary>Posso instalar em drywall?</summary><p>Só com a fixação certa: direto no montante metálico, em um reforço de madeira por dentro ou com bucha própria para carga. Na dúvida, chame um instalador.</p></details>
   <details><summary>Em que altura coloco?</summary><p>Na altura em que você levanta a bike sem esforço. Marque primeiro um braço, apoie a bike, nivele e só então marque o segundo.</p></details>
 </div></div></section>
-<footer><div><img src="logo.jpg" alt="Garra Suportes" loading="lazy"><nav class="rod" id="rod" aria-label="Suportes"></nav><p class="fale">Fale com a gente<br><a href="mailto:suportesgarra@gmail.com">suportesgarra@gmail.com</a></p><a class="bt" href="#pedido">Quero o meu</a></div></footer>
+<footer><div><img src="logo.jpg" alt="Garra Suportes" loading="lazy"><nav class="rod" id="rod" aria-label="Suportes"></nav><p class="fale">Fale com a gente<br><a href="mailto:suportesgarra@gmail.com">suportesgarra@gmail.com</a></p><a class="bt" href="#pedido">Quero o meu</a></div><div class="rodinfo"><span id="rodvend">Garra Suportes</span><a href="politicas.html">Entrega, trocas e privacidade</a></div></footer>
 
-<script src="produtos.js?v=6"></script>
-<script src="site.js?v=6"></script>
+<script src="produtos.js?v=9"></script>
+<script src="site.js?v=9"></script>
+<script src="compra.js?v=9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="suporte3d.js?v=6"></script>
+<script src="suporte3d.js?v=9"></script>
 </body>
 </html>
