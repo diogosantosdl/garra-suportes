@@ -1,0 +1,155 @@
+// Loja da Garra: frete (Melhor Envio) e pagamento (Mercado Pago).
+// Nenhuma senha fica aqui. As chaves são variáveis de ambiente na Netlify:
+//   MP_TOKEN  Access Token de produção do Mercado Pago
+//   ME_TOKEN  token do Melhor Envio com permissão de cotação
+//   VENDEDOR  identificação exigida por lei: nome completo, CPF ou CNPJ e endereço
+// Enquanto faltar uma delas, o site continua recebendo pedidos só por e-mail.
+import { randomInt } from 'node:crypto';
+import { getStore } from '@netlify/blobs';
+import catalogo from '../produtos.js';
+
+const { PRODUTOS, CEP_ORIGEM, EMAIL_LOJA } = catalogo;
+const MAX_ITENS = 5;
+const env = k => (process.env[k] || '').trim();
+const ativa = () => !!(env('MP_TOKEN') && env('ME_TOKEN') && env('VENDEDOR'));
+const json = (d, status = 200, h = {}) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h } });
+const cent = v => Math.round(v * 100) / 100;
+class Aviso extends Error { constructor(m, status = 400) { super(m); this.status = status; } }
+const soNum = v => String(v ?? '').replace(/\D/g, '');
+const txt = (v, max = 120) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+const busca = (url, o = {}, ms = 9000) => fetch(url, { ...o, signal: AbortSignal.timeout(ms) });
+
+// O preço sempre sai do catálogo, nunca do navegador do cliente.
+const carrinho = lista => {
+  if (!Array.isArray(lista)) throw new Aviso('Escolha pelo menos um suporte.');
+  const itens = new Map();
+  for (const { id, qtd } of lista) {
+    const p = PRODUTOS.find(x => x.id === id), q = Number(qtd);
+    if (!p || !(p.valor > 0) || !p.caixa) throw new Aviso('Esse suporte ainda não está à venda pelo site.');
+    if (!Number.isInteger(q) || q < 1) throw new Aviso('Quantidade inválida.');
+    itens.set(id, { p, q: (itens.get(id)?.q || 0) + q });
+  }
+  const r = [...itens.values()], n = r.reduce((s, i) => s + i.q, 0);
+  if (!n) throw new Aviso('Escolha pelo menos um suporte.');
+  if (n > MAX_ITENS) throw new Aviso(`Pelo site vendemos até ${MAX_ITENS} suportes por pedido. Para mais, fale com a gente por e-mail.`);
+  return r;
+};
+const cepOk = v => { const c = soNum(v); if (c.length !== 8) throw new Aviso('Confira o CEP: são 8 números.'); return c; };
+
+// Só transportadoras que entregam na porta e aceitam postagem comum.
+const ACEITA = /correios|jadlog|loggi|j&?e?t/i, RECUSA = /centralizado|coleta|mini/i;
+const cota = async (cep, itens) => {
+  const r = await busca('https://www.melhorenvio.com.br/api/v2/me/shipment/calculate', {
+    method: 'POST',
+    headers: { accept: 'application/json', 'content-type': 'application/json', authorization: `Bearer ${env('ME_TOKEN')}`, 'user-agent': `Garra Suportes (${EMAIL_LOJA})` },
+    body: JSON.stringify({
+      from: { postal_code: CEP_ORIGEM }, to: { postal_code: cep },
+      products: itens.map(({ p, q }) => ({ id: p.id, width: p.caixa.largura, height: p.caixa.altura, length: p.caixa.comprimento, weight: p.caixa.peso, insurance_value: p.valor, quantity: q }))
+    })
+  });
+  if (!r.ok) { console.error('Melhor Envio respondeu', r.status); throw new Aviso('Não conseguimos calcular o frete agora. Tente de novo em instantes ou peça por e-mail.', 502); }
+  const d = await r.json();
+  const todas = (Array.isArray(d) ? d : []).filter(s => !s.error && ACEITA.test(s.company?.name || '') && !RECUSA.test(s.name || ''))
+    .map(s => ({ id: s.id, nome: `${s.company.name} ${String(s.name).replace(/^\./, '')}`, valor: cent(Number(s.custom_price ?? s.price)), dias: Number(s.custom_delivery_time ?? s.delivery_time) }))
+    .filter(s => s.valor > 0 && s.dias > 0).sort((a, b) => a.valor - b.valor || a.dias - b.dias);
+  // a mais barata e, depois dela, só as que chegam antes
+  const op = []; for (const s of todas) if (!op.length || s.dias < op[op.length - 1].dias) op.push(s);
+  if (!op.length) throw new Aviso('Nenhuma transportadora atende esse CEP pelo site. Fale com a gente por e-mail.', 404);
+  return op.slice(0, 3);
+};
+const endereco = async cep => {
+  try {
+    const d = await (await busca(`https://viacep.com.br/ws/${cep}/json/`, {}, 4000)).json();
+    return d.erro ? null : { rua: d.logradouro || '', bairro: d.bairro || '', cidade: d.localidade || '', uf: d.uf || '' };
+  } catch { return null; }
+};
+
+const frete = async req => {
+  const b = await req.json(), cep = cepOk(b.cep), itens = carrinho(b.itens);
+  const [opcoes, end] = await Promise.all([cota(cep, itens), endereco(cep)]);
+  return json({ opcoes, endereco: end });
+};
+
+const pagar = async req => {
+  const b = await req.json(), itens = carrinho(b.itens), c = b.cliente || {}, cep = cepOk(c.cep);
+  const cli = { nome: txt(c.nome), email: txt(c.email).toLowerCase(), fone: soNum(c.fone).replace(/^55(?=\d{10,11}$)/, '').slice(0, 11), rua: txt(c.rua), numero: txt(c.numero, 12), complemento: txt(c.complemento, 60), bairro: txt(c.bairro, 80), cidade: txt(c.cidade, 80), uf: txt(c.uf, 2).toUpperCase() };
+  if (cli.nome.split(' ').length < 2) throw new Aviso('Escreva o nome e o sobrenome de quem vai receber.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cli.email)) throw new Aviso('Confira o e-mail.');
+  if (cli.fone.length < 10) throw new Aviso('Confira o telefone com DDD.');
+  for (const [k, n] of [['rua', 'a rua'], ['numero', 'o número'], ['bairro', 'o bairro'], ['cidade', 'a cidade']]) if (!cli[k]) throw new Aviso(`Preencha ${n}.`);
+  if (!/^[A-Z]{2}$/.test(cli.uf)) throw new Aviso('Confira o estado, com duas letras.');
+  if (b.confirma !== true) throw new Aviso('Confirme o limite de peso para continuar.');
+
+  const op = (await cota(cep, itens)).find(o => o.id === Number(b.frete));
+  const produtos = cent(itens.reduce((s, i) => s + i.p.valor * i.q, 0));
+  if (!op || cent(produtos + op.valor) !== cent(Number(b.total))) throw new Aviso('O valor do frete mudou. Calcule de novo para continuar.', 409);
+  const total = cent(produtos + op.valor);
+  const ref = 'GARRA-' + Date.now().toString(36).toUpperCase() + randomInt(1296).toString(36).toUpperCase().padStart(2, '0');
+  const site = (env('URL') || new URL(req.url).origin).replace(/\/$/, '');
+  const lista = itens.map(i => `${i.q}x ${i.p.nome}`).join(', ');
+  const entrega = `${cli.rua}, ${cli.numero}${cli.complemento ? ' - ' + cli.complemento : ''}, ${cli.bairro}, ${cli.cidade}/${cli.uf}, CEP ${cep.slice(0, 5)}-${cep.slice(5)}`;
+  const [nome, ...sobre] = cli.nome.split(' ');
+  const volta = s => `${site}/obrigado.html?situacao=${s}&pedido=${ref}`;
+  const r = await busca('https://api.mercadopago.com/checkout/preferences', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${env('MP_TOKEN')}`, 'x-idempotency-key': ref },
+    body: JSON.stringify({
+      items: itens.map(({ p, q }) => ({ id: p.id, title: `${p.nome} - Garra`, quantity: q, unit_price: p.valor, currency_id: 'BRL', category_id: 'home' })),
+      payer: { name: nome, surname: sobre.join(' '), email: cli.email, phone: { area_code: cli.fone.slice(0, 2), number: cli.fone.slice(2) }, address: { zip_code: cep, street_name: cli.rua } },
+      shipments: { mode: 'not_specified', cost: op.valor, receiver_address: { zip_code: cep, street_name: cli.rua, city_name: cli.cidade, state_name: cli.uf } },
+      metadata: { loja: 'garra', pedido: ref, lista, total, frete: `${op.nome}, R$ ${op.valor.toFixed(2).replace('.', ',')}, ${op.dias} dias úteis`, nome: cli.nome, email: cli.email, telefone: cli.fone, entrega, detalhes: txt(b.detalhes, 160) },
+      external_reference: ref, statement_descriptor: 'GARRA', notification_url: `${site}/api/aviso`,
+      back_urls: { success: volta('ok'), pending: volta('pendente'), failure: volta('falhou') }, auto_return: 'approved',
+      expires: true, expiration_date_to: new Date(Date.now() + 864e5).toISOString().replace('Z', '+00:00')
+    })
+  });
+  if (!r.ok) { console.error('Mercado Pago respondeu', r.status, (await r.text()).slice(0, 400)); throw new Aviso('Não conseguimos abrir o pagamento agora. Tente de novo ou peça por e-mail.', 502); }
+  return json({ link: (await r.json()).init_point, pedido: ref });
+};
+
+// O Mercado Pago chama aqui quando um pagamento muda. Nada do que vem na chamada é
+// aceito como verdade: o pagamento é consultado de novo com a chave da loja.
+const aviso = async req => {
+  const u = new URL(req.url), b = await req.json().catch(() => ({}));
+  const tipo = b.type || u.searchParams.get('type') || u.searchParams.get('topic');
+  const id = soNum(b.data?.id ?? u.searchParams.get('data.id') ?? u.searchParams.get('id'));
+  if (tipo !== 'payment' || !id) return json({ ok: true });
+  const r = await busca(`https://api.mercadopago.com/v1/payments/${id}`, { headers: { authorization: `Bearer ${env('MP_TOKEN')}` } });
+  if (r.status === 404) return json({ ok: true });
+  if (!r.ok) return json({ ok: false }, 502);
+  const p = await r.json(), m = p.metadata || {};
+  if (p.status !== 'approved' || m.loja !== 'garra') return json({ ok: true });
+  const store = getStore({ name: 'pedidos', consistency: 'strong' });
+  const { modified } = await store.setJSON(`pagamento-${id}`, { pedido: m.pedido, em: new Date().toISOString() }, { onlyIfNew: true });
+  if (!modified) return json({ ok: true });
+  try {
+    const site = (env('URL') || u.origin).replace(/\/$/, '');
+    const f = await busca(`${site}/__forms.html`, {
+      method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        'form-name': 'pedido-pago', subject: `PAGO: pedido ${m.pedido}`, pedido: m.pedido, itens: m.lista, valor_pago: `R$ ${Number(p.transaction_details?.total_paid_amount || p.transaction_amount).toFixed(2).replace('.', ',')}`,
+        frete: m.frete, nome: m.nome, email: m.email, telefone: m.telefone, entrega: m.entrega, detalhes: m.detalhes || '', pagamento_mercado_pago: id
+      })
+    });
+    if (!f.ok) throw new Error('formulário respondeu ' + f.status);
+  } catch (e) { console.error('Aviso do pedido falhou', m.pedido, e.message); await store.delete(`pagamento-${id}`); return json({ ok: false }, 500); }
+  return json({ ok: true });
+};
+
+export default async req => {
+  const rota = new URL(req.url).pathname.replace(/^\/api\//, '').replace(/\/$/, '');
+  try {
+    if (rota === 'loja') return json({ ativa: ativa(), vendedor: ativa() ? env('VENDEDOR') : '', teste: env('MP_TOKEN').startsWith('TEST-') });
+    if (req.method !== 'POST') return json({ erro: 'Use POST.' }, 405);
+    if (rota === 'aviso') return await aviso(req);
+    if (!ativa()) return json({ erro: 'A compra pelo site ainda não está ligada. Peça por e-mail.' }, 503);
+    if (rota === 'frete') return await frete(req);
+    if (rota === 'pagar') return await pagar(req);
+    return json({ erro: 'Não encontrado.' }, 404);
+  } catch (e) {
+    if (e instanceof Aviso) return json({ erro: e.message }, e.status);
+    if (e instanceof SyntaxError) return json({ erro: 'Pedido inválido.' }, 400);
+    console.error(rota, e.message); return json({ erro: 'Algo falhou do nosso lado. Tente de novo ou peça por e-mail.' }, 500);
+  }
+};
+export const config = { path: ['/api/loja', '/api/frete', '/api/pagar', '/api/aviso'] };
