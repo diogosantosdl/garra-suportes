@@ -134,7 +134,7 @@ const acha = id => PRODUTOS.find(p => p.id === id);
 const ver = p => p.historia || '#suporte-' + p.id;
 const foto1 = p => p.fotos?.[0] ? `<img src="${esc(p.fotos[0][0])}" alt="${esc(p.fotos[0][1])}" loading="lazy">` : '';
 const total = PRODUTOS.length + (MOSTRAR_EM_BREVE ? 1 : 0);
-$('grade').innerHTML = PRODUTOS.map(p => `<article class="pr${p.destaque ? ' gr' : ''}"><div class="im">${foto1(p)}</div><div class="t"><h3>${esc(p.nome)}</h3><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}
+$('grade').innerHTML = PRODUTOS.map(p => `<article class="pr${p.destaque ? ' gr' : ''}"><div class="im">${foto1(p)}</div><div class="t"><h3>${esc(p.nome)}</h3><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}${p.aviso ? `<p class="av">${esc(p.aviso)}</p>` : ''}
   <div class="a"><button class="bt" type="button" data-pede="${esc(p.id)}">Quero este</button><a class="vaz" href="${esc(ver(p))}">${p.historia ? 'Ver funcionando' : 'Ver detalhes'}</a></div></div></article>`).join('') +
   (MOSTRAR_EM_BREVE ? `<article class="pr br${total === 2 ? ' so' : ''}"><div class="im"><img src="pantera.jpg" alt="" loading="lazy"></div><div class="t"><h3>Vem mais suporte por aí</h3><p>Novos modelos estão a caminho. Conte o que você quer prender na parede e avisamos quando sair.</p>
   <div class="a"><a class="bt pt"${WHATSAPP ? ' target="_blank" rel="noopener"' : ''} href="${linkContato('Oi! Quero saber dos próximos suportes da Garra. Eu queria um suporte para: ', 'Quero saber dos próximos suportes')}">Quero ser avisado</a></div></div></article>` : '');
@@ -147,7 +147,7 @@ const mostra = () => {
   if (!p || p.historia) { if (det.open) det.close(); return; }
   det.innerHTML = `<button class="x" type="button" data-fecha aria-label="Fechar">×</button><div class="c"><div class="g"><div class="f" tabindex="0" aria-label="Fotos">${(p.fotos || []).map(f => `<img src="${esc(f[0])}" alt="${esc(f[1])}">`).join('')}</div>
     ${p.fotos?.length > 1 ? '<div class="nv"><button type="button" data-f="-1" aria-label="Foto anterior">‹</button><button type="button" data-f="1" aria-label="Próxima foto">›</button></div>' : ''}</div>
-    <div class="t"><h2 id="detn">${esc(p.nome)}</h2><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}
+    <div class="t"><h2 id="detn">${esc(p.nome)}</h2><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}${p.aviso ? `<p class="av">${esc(p.aviso)}</p>` : ''}
     ${(p.pontos || []).map(x => `<div><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}
     ${p.medidas?.length ? `<dl>${p.medidas.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>` : ''}
     <div><button class="bt" type="button" data-pede="${esc(p.id)}">Quero este</button></div></div></div>`;
@@ -171,7 +171,7 @@ let texto = '';
 const pedido = () => {
   const c = $('cidade').value.trim(), sel = PRODUTOS.filter(p => qtd[p.id] > 0), bike = sel.some(p => p.usa === 'bike');
   $('fbike').hidden = !bike;
-  texto = sel.length ? `Oi! Quero fazer um pedido na Garra:\n${sel.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${bike ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o valor e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
+  texto = sel.length ? `Oi! Quero fazer um pedido na Garra:\n${sel.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${bike ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o ${sel.every(p => p.preco) ? 'frete' : 'valor'} e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
   $('msg').textContent = texto; $('zap').href = linkZap(texto); $('mail').href = linkMail(texto, sel.length ? 'Pedido no site da Garra' : 'Dúvida sobre os suportes');
 };
 const poe = (id, q) => { if (!(id in qtd)) return; qtd[id] = lim(q); $('q-' + id).value = qtd[id]; pedido(); };
