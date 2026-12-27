@@ -123,21 +123,68 @@ const simula = () => {
   $('leva').hidden = !cabem;
 };
 
+/* ---------- Catálogo (dados em produtos.js) ---------- */
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const linkZap = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const acha = id => PRODUTOS.find(p => p.id === id);
+const ver = p => p.historia || '#suporte-' + p.id;
+const foto1 = p => p.fotos?.[0] ? `<img src="${esc(p.fotos[0][0])}" alt="${esc(p.fotos[0][1])}" loading="lazy">` : '';
+const total = PRODUTOS.length + (MOSTRAR_EM_BREVE ? 1 : 0);
+$('grade').innerHTML = PRODUTOS.map(p => `<article class="pr${p.destaque ? ' gr' : ''}"><div class="im">${foto1(p)}</div><div class="t"><h3>${esc(p.nome)}</h3><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}
+  <div class="a"><button class="bt" type="button" data-pede="${esc(p.id)}">Quero este</button><a class="vaz" href="${esc(ver(p))}">${p.historia ? 'Ver funcionando' : 'Ver detalhes'}</a></div></div></article>`).join('') +
+  (MOSTRAR_EM_BREVE ? `<article class="pr br${total === 2 ? ' so' : ''}"><div class="im"><img src="pantera.jpg" alt="" loading="lazy"></div><div class="t"><h3>Vem mais suporte por aí</h3><p>Novos modelos estão a caminho. Conte o que você quer prender na parede e avisamos quando sair.</p>
+  <div class="a"><a class="bt pt" target="_blank" rel="noopener" href="${linkZap('Oi! Quero saber dos próximos suportes da Garra. Eu queria um suporte para: ')}">Quero ser avisado</a></div></div></article>` : '');
+$('rod').innerHTML = PRODUTOS.map(p => `<a href="${esc(ver(p))}">${esc(p.nome)}</a>`).join('');
+
+// detalhes de um suporte que não tem apresentação própria: endereço #suporte-id
+const det = $('det');
+const mostra = () => {
+  const p = location.hash.startsWith('#suporte-') && acha(location.hash.slice(9));
+  if (!p || p.historia) { if (det.open) det.close(); return; }
+  det.innerHTML = `<button class="x" type="button" data-fecha aria-label="Fechar">×</button><div class="c"><div class="g"><div class="f" tabindex="0" aria-label="Fotos">${(p.fotos || []).map(f => `<img src="${esc(f[0])}" alt="${esc(f[1])}">`).join('')}</div>
+    ${p.fotos?.length > 1 ? '<div class="nv"><button type="button" data-f="-1" aria-label="Foto anterior">‹</button><button type="button" data-f="1" aria-label="Próxima foto">›</button></div>' : ''}</div>
+    <div class="t"><h2 id="detn">${esc(p.nome)}</h2><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}
+    ${(p.pontos || []).map(x => `<div><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}
+    ${p.medidas?.length ? `<dl>${p.medidas.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>` : ''}
+    <div><button class="bt" type="button" data-pede="${esc(p.id)}">Quero este</button></div></div></div>`;
+  if (!det.open) det.showModal(); det.scrollTop = 0;
+};
+const limpaHash = () => { if (location.hash.startsWith('#suporte-')) history.replaceState(null, '', '#suportes'); };
+det.addEventListener('close', limpaHash);
+det.onclick = e => {
+  const f = e.target.closest('[data-f]');
+  if (f) { const c = det.querySelector('.f'); c.scrollBy({ left: c.clientWidth * f.dataset.f, behavior: 'smooth' }); }
+  if (e.target === det || e.target.closest('[data-fecha]')) det.close();
+};
+addEventListener('hashchange', mostra);
+
 /* ---------- Pedido ---------- */
-const lim = x => clamp(Math.round(+x) || 1, 1, 50);
+const lim = x => clamp(Math.round(+x) || 0, 0, 50);
+const qtd = Object.fromEntries(PRODUTOS.map((p, i) => [p.id, i ? 0 : 1]));
+const conta = (p, q) => `${q} ${(p.conta || ['unidade', 'unidades'])[q === 1 ? 0 : 1]}`;
+$('itens').innerHTML = PRODUTOS.map(p => `<div class="item"><label for="q-${esc(p.id)}">${esc(p.nome)}<small>Número de ${esc((p.conta || ['', 'unidades'])[1])}</small></label><div class="cont"><button type="button" data-d="-1" data-id="${esc(p.id)}" aria-label="Diminuir ${esc(p.nome)}">−</button><input id="q-${esc(p.id)}" data-id="${esc(p.id)}" type="number" inputmode="numeric" min="0" max="50"><button type="button" data-d="1" data-id="${esc(p.id)}" aria-label="Aumentar ${esc(p.nome)}">+</button></div></div>`).join('');
 let texto = '';
 const pedido = () => {
-  const q = lim($('qtd').value), c = $('cidade').value.trim();
-  texto = `Oi! Quero o suporte Garra para ${q} ${q > 1 ? 'bikes' : 'bike'}.\nTipo de bike: ${val('pbike')}\nParede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o valor e o prazo?`;
-  $('msg').textContent = texto;
-  $('zap').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+  const c = $('cidade').value.trim(), sel = PRODUTOS.filter(p => qtd[p.id] > 0), bike = sel.some(p => p.usa === 'bike');
+  $('fbike').hidden = !bike;
+  texto = sel.length ? `Oi! Quero fazer um pedido na Garra:\n${sel.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${bike ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o valor e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
+  $('msg').textContent = texto; $('zap').href = linkZap(texto);
 };
+const poe = (id, q) => { if (!(id in qtd)) return; qtd[id] = lim(q); $('q-' + id).value = qtd[id]; pedido(); };
 $('parede').addEventListener('input', simula);
-$('form').addEventListener('input', pedido);
+$('form').addEventListener('input', e => { const id = e.target.dataset.id; if (id) qtd[id] = lim(e.target.value); pedido(); });
+$('form').addEventListener('change', e => { const id = e.target.dataset.id; if (id) poe(id, e.target.value); });
 $('form').onsubmit = e => e.preventDefault();
-$('qtd').onchange = e => { e.target.value = lim(e.target.value); pedido(); };
-$('form').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { $('qtd').value = lim(lim($('qtd').value) + +b.dataset.d); pedido(); } };
-$('leva').onclick = () => { $('qtd').value = cabem; document.querySelector(`input[name=pbike][value="${val('tipo')}"]`).checked = true; pedido(); $('pedido').scrollIntoView(); };
+$('form').onclick = e => { const b = e.target.closest('[data-d]'); if (b) poe(b.dataset.id, qtd[b.dataset.id] + +b.dataset.d); };
+addEventListener('click', e => {
+  const b = e.target.closest?.('[data-pede]'); if (!b) return;
+  const id = b.dataset.pede, mexeu = PRODUTOS.some((p, i) => qtd[p.id] !== (i ? 0 : 1));
+  if (!mexeu && id !== PRODUTOS[0].id) poe(PRODUTOS[0].id, 0); // tira só a sugestão inicial
+  if (!qtd[id]) poe(id, 1);
+  if (det.open) det.close();
+  $('pedido').scrollIntoView();
+});
+$('leva').onclick = () => { document.querySelector(`input[name=pbike][value="${val('tipo')}"]`).checked = true; poe('dobravel-bike', cabem); $('pedido').scrollIntoView(); };
 $('copia').onclick = async e => {
   const b = e.currentTarget;
   try { await navigator.clipboard.writeText(texto); b.textContent = 'Mensagem copiada'; }
@@ -146,14 +193,14 @@ $('copia').onclick = async e => {
 };
 
 // guarda o que a pessoa preencheu se a página for atualizada no meio
-const IDS = ['larg', 'alt', 'qtd', 'cidade'], NOMES = ['tipo', 'pbike', 'pmat'];
+const IDS = ['larg', 'alt', 'cidade'], NOMES = ['tipo', 'pbike', 'pmat'];
 const inicia = d => {
   if (d?.ids) IDS.forEach(i => d.ids[i] != null && ($(i).value = d.ids[i]));
   if (d?.nomes) NOMES.forEach(n => { const e = [...document.getElementsByName(n)].find(x => x.value === d.nomes[n]); if (e) e.checked = true; });
-  simula(); pedido();
+  simula(); PRODUTOS.forEach(p => poe(p.id, d?.qtd?.[p.id] ?? qtd[p.id]));
 };
-inicia();
+inicia(); mostra();
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ ids: Object.fromEntries(IDS.map(i => [i, $(i).value])), nomes: Object.fromEntries(NOMES.map(n => [n, val(n)])) }));
+hot?.snapshot?.(() => ({ qtd: { ...qtd }, ids: Object.fromEntries(IDS.map(i => [i, $(i).value])), nomes: Object.fromEntries(NOMES.map(n => [n, val(n)])) }));
 if (hot?.ready) hot.ready(inicia); else if (hot?.data) inicia(hot.data);
 }
