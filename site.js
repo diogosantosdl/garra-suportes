@@ -70,7 +70,11 @@ const v = $('v'), vb = $('vb'), DUR = 22.7;
 const MOMENTOS = [[0, 'Solta o manípulo'], [2.4, 'O braço gira e encosta na parede'], [6, 'Aberto, o manípulo desce e trava'], [20.3, 'Solta de novo e recolhe']];
 $('caps').innerHTML = MOMENTOS.map(([t, n], i) => `<li><button type="button" data-i="${i}"><span>0:${String(Math.floor(t)).padStart(2, '0')}</span>${n}</button></li>`).join('');
 const caps = [...$('caps').querySelectorAll('button')];
-const toca = () => v.play().catch(() => {});
+// se o navegador barrar o som, o vídeo segue no mudo
+const vs = $('vs');
+const som = liga => { v.muted = !liga; vs.textContent = liga ? 'Desligar a música' : 'Ligar a música'; vs.setAttribute('aria-pressed', liga); };
+const toca = () => v.play().catch(e => { if (!v.muted && e.name === 'NotAllowedError') { som(false); v.play().catch(() => {}); } });
+vs.onclick = () => { const liga = v.muted; som(liga); if (liga) { v.volume = .8; if (v.paused) { pausou = false; toca(); } } };
 let pausou = calmo;
 const tempo = () => caps.forEach((b, i) => {
   const a = MOMENTOS[i][0], f = MOMENTOS[i + 1]?.[0] ?? DUR, p = clamp((v.currentTime - a) / (f - a));
