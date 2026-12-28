@@ -5,7 +5,7 @@ const PRODUTOS = [
   {
     id: 'dobravel-bike',                    // sem espaço nem acento; não mude depois
     nome: 'Suporte dobrável para bike',
-    resumo: 'Dois braços de madeira com faixa de couro e base de aço. Abre, trava, segura a bike e recolhe rente à parede.',
+    resumo: 'Dois braços de madeira com selante, faixa de couro e base de aço. Abre, trava, segura a bike e recolhe rente à parede.',
     fotos: [['par.jpg', 'Os dois braços do suporte dobrável recolhidos, paralelos à parede']],
     preco: 'R$ 99,90',                      // o que aparece no site. Vazio: não mostra preço
     valor: 99.90,                           // o que é cobrado. Mude junto com o preco

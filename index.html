@@ -165,6 +165,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .peca{background:var(--ouro);color:#000;padding:clamp(64px,9vw,130px) var(--gut)}
 .peca>div{max-width:1240px;margin:auto}
 .peca h2{max-width:15em;margin-bottom:clamp(28px,4vw,56px)}
+.peca h2:has(+.selo){margin-bottom:16px}.selo{max-width:34em;margin:0 0 clamp(28px,4vw,56px);font-size:clamp(19px,1.7vw,23px);font-weight:500}
 .trio{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(26px,3.4vw,48px) clamp(16px,2.4vw,34px)}
 .trio figure{margin:0}.trio img{width:100%;height:100%;object-fit:cover}
 .trio .im{overflow:hidden}
@@ -177,6 +178,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 </style>
 <section class="peca claro" id="peca"><div>
   <h2>Madeira para a sala, aço para o peso, couro para o quadro</h2>
+  <p class="selo">A madeira recebe um selante que ajuda a protegê-la da umidade e do desgaste do tempo.</p>
   <div class="trio">
     <figure><div class="im"><img loading="lazy" src="trava.jpg" alt="Base de aço em U presa na parede, com o manípulo recartilhado e o parafuso do eixo em cima"></div><figcaption><h3>Base de aço em U</h3><p>Abraça a ponta do braço por cima e por baixo. Um parafuso é o eixo, o outro é a trava.</p></figcaption></figure>
     <figure><div class="im"><img loading="lazy" src="ponta.jpg" alt="Ponta do braço de madeira com a faixa de couro marrom"></div><figcaption><h3>Couro onde a bike encosta</h3><p>A faixa marrom é de couro, embutida na madeira. O quadro descansa nela, e o ressalto da ponta ajuda a bike a não escorregar para fora.</p></figcaption></figure>
@@ -199,7 +201,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
   <div><h2>A peça de verdade, abrindo e travando na mão</h2>
   <p style="margin-top:18px">Toque em um momento para ir direto até ele.</p>
   <ol class="caps" id="caps"></ol></div>
-  <div class="q"><video id="v" src="video.mp4?v=9" poster="video.jpg" muted loop playsinline preload="metadata" aria-label="Vídeo com música: uma pessoa solta o manípulo, gira o braço, trava aberto e recolhe de volta na parede"></video><div class="vbs"><button class="bt pt" id="vb" type="button">Reproduzir</button><button class="bt" id="vs" type="button" aria-pressed="false">Ligar a música</button></div></div>
+  <div class="q"><video id="v" src="video.mp4?v=10" poster="video.jpg" muted loop playsinline preload="metadata" aria-label="Vídeo com música: uma pessoa solta o manípulo, gira o braço, trava aberto e recolhe de volta na parede"></video><div class="vbs"><button class="bt pt" id="vb" type="button">Reproduzir</button><button class="bt" id="vs" type="button" aria-pressed="false">Ligar a música</button></div></div>
 </div></section>
 
 <style>
@@ -291,6 +293,7 @@ footer img{width:min(300px,70vw)}footer p{color:#cfcfcf}
 <section class="duv" id="duvidas"><div><h2>Dúvidas antes de comprar</h2><div>
   <details open><summary>O dobrável serve em qualquer bike?</summary><p>Ele segura a bicicleta pelo tubo de cima do quadro. Se a sua tem quadro rebaixado, sem esse tubo, ou um tubo muito inclinado, mande uma foto junto com o pedido.</p></details>
   <details open><summary>Quanto peso o dobrável aguenta?</summary><p>O par aguenta até 15 kg. Pese a bike do jeito que vai pendurar, com bagageiro, cadeirinha e acessórios. Bikes elétricas costumam passar desse limite: não pendure a sua sem conferir o peso.</p></details>
+  <details><summary>A madeira tem proteção?</summary><p>Tem. Os braços recebem um selante, que fecha os poros da madeira e ajuda a evitar que ela se degrade com o tempo.</p></details>
   <details><summary>Como funciona o frete?</summary><p>O valor depende da sua região. Você fica sabendo do frete e do prazo antes de pagar.</p></details>
   <details><summary>E se eu me arrepender da compra?</summary><p>Você pode desistir em até 7 dias depois de receber, sem explicar o motivo, e recebe de volta o que pagou, frete incluído. Basta escrever para suportesgarra@gmail.com.</p></details>
   <details><summary>Precisa furar?</summary><p>Precisa. Cada base é parafusada na parede. Use bucha e parafuso próprios para o seu tipo de parede e confira se não passa cano ou fio no local.</p></details>
@@ -299,10 +302,10 @@ footer img{width:min(300px,70vw)}footer p{color:#cfcfcf}
 </div></div></section>
 <footer><div><img src="logo.jpg" alt="Garra Suportes" loading="lazy"><nav class="rod" id="rod" aria-label="Suportes"></nav><p class="fale">Fale com a gente<br><a href="mailto:suportesgarra@gmail.com">suportesgarra@gmail.com</a></p><a class="bt" href="#pedido">Quero o meu</a></div><div class="rodinfo"><span id="rodvend">Garra Suportes</span><a href="politicas.html">Entrega, trocas e privacidade</a></div></footer>
 
-<script src="produtos.js?v=9"></script>
-<script src="site.js?v=9"></script>
-<script src="compra.js?v=9"></script>
+<script src="produtos.js?v=10"></script>
+<script src="site.js?v=10"></script>
+<script src="compra.js?v=10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="suporte3d.js?v=9"></script>
+<script src="suporte3d.js?v=10"></script>
 </body>
 </html>
