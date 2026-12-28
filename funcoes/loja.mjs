@@ -49,6 +49,7 @@ const cota = async (cep, itens) => {
       products: itens.map(({ p, q }) => ({ id: p.id, width: p.caixa.largura, height: p.caixa.altura, length: p.caixa.comprimento, weight: p.caixa.peso, insurance_value: p.valor, quantity: q }))
     })
   });
+  if (r.status === 422) throw new Aviso('Não encontramos esse CEP. Confira os números.', 422);
   if (!r.ok) { console.error('Melhor Envio respondeu', r.status); throw new Aviso('Não conseguimos calcular o frete agora. Tente de novo em instantes ou peça por e-mail.', 502); }
   const d = await r.json();
   const todas = (Array.isArray(d) ? d : []).filter(s => !s.error && ACEITA.test(s.company?.name || '') && !RECUSA.test(s.name || ''))
@@ -80,7 +81,7 @@ const pagar = async req => {
   if (cli.fone.length < 10) throw new Aviso('Confira o telefone com DDD.');
   for (const [k, n] of [['rua', 'a rua'], ['numero', 'o número'], ['bairro', 'o bairro'], ['cidade', 'a cidade']]) if (!cli[k]) throw new Aviso(`Preencha ${n}.`);
   if (!/^[A-Z]{2}$/.test(cli.uf)) throw new Aviso('Confira o estado, com duas letras.');
-  if (b.confirma !== true) throw new Aviso('Confirme o limite de peso para continuar.');
+  if (b.confirma !== true) throw new Aviso('Marque a confirmação para continuar.');
 
   const op = (await cota(cep, itens)).find(o => o.id === Number(b.frete));
   const produtos = cent(itens.reduce((s, i) => s + i.p.valor * i.q, 0));
