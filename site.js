@@ -68,12 +68,17 @@ if (!calmo) {
   const pinta = () => {
     pend = 0;
     const p = clamp(-abre.getBoundingClientRect().top / (abre.offsetHeight - innerHeight));
-    foto.classList.toggle('cheia', p > .62);
-    foto.style.clipPath = rasgo(clamp((p - .04) / .74), foto.offsetWidth, foto.offsetHeight);
+    foto.classList.toggle('cheia', p > (mod ? .62 : .52));
+    foto.style.clipPath = rasgo(clamp((p - .03) / (mod ? .74 : .6)), foto.offsetWidth, foto.offsetHeight);
   };
   const pede = () => { if (!pend) pend = requestAnimationFrame(pinta); };
   addEventListener('scroll', pede, { passive: true }); addEventListener('resize', pede); pinta();
+  // quem navega pelo teclado chega aos painéis já abertos
+  foto.addEventListener('focusin', () => { if (!foto.classList.contains('cheia')) $('suportes')?.scrollIntoView(); });
 }
+
+// sem o rasgo, a âncora dos modelos fica logo antes dos painéis
+if (calmo && $('suportes')) { foto.before($('suportes')); if (location.hash === '#suportes') $('suportes').scrollIntoView(); }
 
 /* ---------- Vídeo com momentos ---------- */
 const v = $('v');

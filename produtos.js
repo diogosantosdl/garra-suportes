@@ -5,6 +5,11 @@
 //
 // Quando um suporte fica à venda: precisa ter "valor" E "caixa". Faltando um deles, o site mostra "em breve"
 // e recolhe o e-mail de quem quer ser avisado.
+// Dúvidas que se repetem em alguns modelos. Use só nos que combinam: o próximo pode ter outra base ou outro material.
+const MADEIRA = ['A madeira tem proteção?', 'Tem. Ela recebe um selante, que fecha os poros da madeira e ajuda a evitar que ela se degrade com o tempo.'];
+const FURAR = ['Precisa furar a parede?', 'Precisa. A base é parafusada. Use bucha e parafuso próprios para o seu tipo de parede e confira se não passa cano ou fio no local.'];
+const DRYWALL = ['Posso instalar em drywall?', 'Só com a fixação certa: direto no montante metálico, em um reforço de madeira por dentro ou com bucha própria para carga. Na dúvida, chame um instalador.'];
+
 const PRODUTOS = [
   {
     id: 'dobravel-bike',                    // sem espaço nem acento; não mude depois
@@ -23,7 +28,7 @@ const PRODUTOS = [
     abertura: {
       titulo: 'Dia de descanso, a bike vira quadro.',
       texto: 'Dois braços dobráveis de madeira, aço e couro. Abrem, travam, seguram a bicicleta pelo quadro e voltam para rente da parede.',
-      foto: 'bike.jpg', alta: 'bike-alta.jpg', // alta: a versão em pé, para celular
+      foto: 'bike.jpg', alta: 'bike-alta.jpg', // alta: a versão em pé, para celular e para o painel da página inicial. Deixe parede clara e vazia no alto, o texto vai ali
       alt: 'Bicicleta de estrada pendurada na parede de uma sala pelos dois braços de madeira do suporte Garra'
     },
     cena: 'bike',                           // o modelo em 3D (suporte3d.js)
@@ -54,7 +59,8 @@ const PRODUTOS = [
     duvidas: [
       ['O dobrável serve em qualquer bike?', 'Ele segura a bicicleta pelo tubo de cima do quadro. Se a sua tem quadro rebaixado, sem esse tubo, ou um tubo muito inclinado, mande uma foto junto com o pedido.'],
       ['Quanto peso ele aguenta?', 'O par aguenta até 15 kg. Pese a bike do jeito que vai pendurar, com bagageiro, cadeirinha e acessórios. Bikes elétricas costumam passar desse limite: não pendure a sua sem conferir o peso.'],
-      ['Em que altura coloco?', 'Na altura em que você levanta a bike sem esforço. Marque primeiro um braço, apoie a bike, nivele e só então marque o segundo.']
+      ['Em que altura coloco?', 'Na altura em que você levanta a bike sem esforço. Marque primeiro um braço, apoie a bike, nivele e só então marque o segundo.'],
+      MADEIRA, FURAR, DRYWALL
     ]
   },
   {
@@ -106,18 +112,17 @@ const PRODUTOS = [
       ['Qual cabide serve?', 'Os de plástico encaixam nos sulcos. Os de arame servem nos sulcos e nos furos. Dá para misturar os dois no mesmo braço.'],
       ['Quantos cabides cabem?', 'São 6 sulcos e 4 furos em cada braço: até 6 cabides de plástico, ou até 10 se você usar os de arame também. Casacos grossos ocupam mais espaço.'],
       ['Quanto peso ele aguenta?', 'Ele foi feito para roupas em cabides. Não use para pendurar bicicleta, mochila cheia ou outros objetos pesados, nem se apoie no braço. Se quiser pendurar muitas peças pesadas, como casacos, fale com a gente antes.'],
-      ['Em que altura coloco?', 'Alto o bastante para a peça mais comprida não encostar no chão. Pendure a maior que você tem em um cabide, segure na parede e marque a altura do gancho.']
+      ['Em que altura coloco?', 'Alto o bastante para a peça mais comprida não encostar no chão. Pendure a maior que você tem em um cabide, segure na parede e marque a altura do gancho.'],
+      MADEIRA, FURAR, DRYWALL
     ]
   }
 ];
 
-// Dúvidas que valem para todos os suportes
+// Dúvidas que valem para qualquer suporte, seja qual for a base ou o material. Aparecem em todas as páginas.
 const DUVIDAS = [
-  ['A madeira tem proteção?', 'Tem. Os braços recebem um selante, que fecha os poros da madeira e ajuda a evitar que ela se degrade com o tempo.'],
-  ['Precisa furar a parede?', 'Precisa. Cada base é parafusada. Use bucha e parafuso próprios para o seu tipo de parede e confira se não passa cano ou fio no local.'],
-  ['Posso instalar em drywall?', 'Só com a fixação certa: direto no montante metálico, em um reforço de madeira por dentro ou com bucha própria para carga. Na dúvida, chame um instalador.'],
   ['Como funciona o frete?', 'O valor depende da sua região. Você fica sabendo do frete e do prazo antes de pagar.'],
-  ['E se eu me arrepender da compra?', 'Você pode desistir em até 7 dias depois de receber, sem explicar o motivo, e recebe de volta o que pagou, frete incluído. Basta escrever para suportesgarra@gmail.com.']
+  ['E se eu me arrepender da compra?', 'Você pode desistir em até 7 dias depois de receber, sem explicar o motivo, e recebe de volta o que pagou, frete incluído. Basta escrever para suportesgarra@gmail.com.'],
+  ['Posso levar modelos diferentes no mesmo pedido?', 'Pode. Escolha a quantidade de cada um no pedido e o frete é calculado para o pacote todo.']
 ];
 
 // Cartão "vem mais por aí" no fim da vitrine. Troque para false quando não quiser mais.
