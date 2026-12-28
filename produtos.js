@@ -66,10 +66,9 @@ const PRODUTOS = [
     foto: ['roupas-sala.jpg', 'Suporte para roupas aberto na parede de uma lavanderia, com duas camisas penduradas em cabides pretos', '50% 14%'], // o último é a parte da foto que não pode ser cortada
     preco: 'R$ 84,90',
     valor: 84.90,
-    // FALTA PARA VENDER: medidas e peso do pacote. Preencha e tire as duas barras da linha de baixo.
-    // caixa: { altura: 0, largura: 0, comprimento: 0, peso: 0 },
-    aviso: 'Serve para cabide de plástico e de arame.',
-    confirma: '',                           // coloque aqui o peso máximo depois do teste
+    caixa: { altura: 5, largura: 15, comprimento: 30, peso: 0.5 }, // uma peça por caixa
+    aviso: 'Vem com um braço. Serve para cabide de plástico e de arame.',
+    confirma: 'o suporte de roupas vem com um braço e é só para roupas em cabides', // inclua o peso máximo quando testar
     conta: ['suporte', 'suportes'],
     abertura: {
       titulo: 'Use os cabides que você já tem.',
@@ -106,7 +105,7 @@ const PRODUTOS = [
     duvidas: [
       ['Qual cabide serve?', 'Os de plástico encaixam nos sulcos. Os de arame servem nos sulcos e nos furos. Dá para misturar os dois no mesmo braço.'],
       ['Quantos cabides cabem?', 'São 6 sulcos e 4 furos em cada braço: até 6 cabides de plástico, ou até 10 se você usar os de arame também. Casacos grossos ocupam mais espaço.'],
-      ['Quanto peso ele aguenta?', 'O limite de peso vai aparecer aqui antes de a venda começar.'],
+      ['Quanto peso ele aguenta?', 'Ele foi feito para roupas em cabides. Não use para pendurar bicicleta, mochila cheia ou outros objetos pesados, nem se apoie no braço. Se quiser pendurar muitas peças pesadas, como casacos, fale com a gente antes.'],
       ['Em que altura coloco?', 'Alto o bastante para a peça mais comprida não encostar no chão. Pendure a maior que você tem em um cabide, segure na parede e marque a altura do gancho.']
     ]
   }
