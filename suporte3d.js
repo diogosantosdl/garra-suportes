@@ -1,6 +1,7 @@
-// O suporte em 3D. Unidades em centímetros; a parede é o plano z = 0.
+// Os suportes em 3D. Unidades em centímetros; a parede é o plano z = 0.
+// Cada modelo é uma função em CENAS: monta as peças e devolve o roteiro (um quadro de câmera por passo) e o que se mexe.
 {
-const tela = document.getElementById('tela'), secao = document.getElementById('como'), botao = document.getElementById('tira');
+const tela = document.getElementById('tela'), secao = document.getElementById('como'), botao = document.getElementById('tira'), CENA = secao.dataset.cena, NOMES = secao.dataset.botao.split('|');
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const monta = () => {
   const T = THREE, R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -50,6 +51,7 @@ const monta = () => {
     aco: M({ color: '#2b2928', metalness: .85, roughness: .42, bumpMap: pele, bumpScale: .012 }), luva: M({ color: '#a49b90', metalness: 1, roughness: .3 }),
     preto: M({ color: '#141414', metalness: .5, roughness: .5 }), zinco: M({ color: '#c9c6c0', metalness: 1, roughness: .28 }),
     garra: M({ map: garraT, transparent: true, roughness: .8, envMapIntensity: .4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+    sulco: M({ map: veio, color: '#a06f3c', roughness: .7, envMapIntensity: .3 }), fundo: M({ color: '#1d0f07', roughness: 1 }), borda: M({ color: '#a9743f', roughness: .7 }), plast: M({ color: '#141414', roughness: .45, metalness: .1 }), arame: M({ color: '#8f8c88', metalness: .95, roughness: .3 }), botao: M({ color: '#e9dfcf', roughness: .4 }),
     pau: M({ map: veio, color: '#e6cdb0', roughness: .55, envMapIntensity: .6 }), couro: M({ color: '#5e2a1d', roughness: .55, bumpMap: pele, bumpScale: .05, envMapIntensity: .7 }),
     quadro: new T.MeshPhysicalMaterial(linear({ color: '#ffa900', roughness: .34, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .7 })),
     carb: M({ color: '#101010', roughness: .38, metalness: .2 }), pneu: M({ color: '#161616', roughness: .9 }), raio: M({ color: '#2a2a2a', metalness: .7, roughness: .4 })
@@ -61,8 +63,10 @@ const monta = () => {
 
   const parede = new T.Mesh(new T.PlaneGeometry(3600, 1260), mat.parede); parede.receiveShadow = true; parede.position.set(0, 10, 0); S.add(parede);
 
+  const mix = (a, b, t) => a + (b - a) * t, su = t => t * t * (3 - 2 * t);
   /* suporte */
-  const suporte = (x, y) => {
+  const marca = () => new T.Mesh(new T.CylinderGeometry(1.848, 1.848, 5, 48, 1, true, Math.PI / 2 - 1.5, 3), mat.garra);
+  const suporte = (x, y, madeira) => { // madeira(eixo, grupo do braço): o que muda de um modelo para outro
     const g = new T.Group(); g.position.set(x, y, 0);
     const L = 6.2, H = 5.4, P = 8, e = .36;
     const cx = (w, h, d, px, py, pz) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), mat.aco); o.position.set(px, py, pz); g.add(o); };
@@ -80,14 +84,12 @@ const monta = () => {
     man.position.set(0, topo, 2.7); g.add(man);
     const br = new T.Group(); br.position.z = ez;
     const eixo = (o, z) => { o.rotation.x = Math.PI / 2; o.position.z = z; br.add(o); };
-    eixo(cil(1.98, 1.98, 7, mat.luva, 56), .4); eixo(cil(1.84, 1.84, 21, mat.pau, 56), 14.4);
-    eixo(cil(1.7, 1.7, 6.6, mat.couro, 56), 28); eixo(cil(1.84, 1.84, 1.7, mat.pau, 56), 32);
-    // garra gravada no lado que fica para a frente quando o braço está recolhido
-    const gr = new T.Mesh(new T.CylinderGeometry(1.848, 1.848, 5, 48, 1, true, Math.PI / 2 - 1.5, 3), mat.garra); eixo(gr, 15.5);
-    const pta = new T.Mesh(new T.SphereGeometry(1.84, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat.pau); pta.scale.y = .16; eixo(pta, 32.85);
-    g.add(br); sombra(g); gr.castShadow = false; S.add(g); return { man, br, topo };
+    eixo(cil(1.98, 1.98, 7, mat.luva, 56), .4); madeira(eixo, br);
+    g.add(br); sombra(g); g.traverse(o => { if (o.material === mat.garra) o.castShadow = false; }); S.add(g); return { man, br, topo };
   };
 
+  const CENAS = {};
+  CENAS.bike = () => {
   /* bicicleta, vista de lado, roda da frente para a direita */
   const bike = new T.Group(), rodas = [];
   { const Q = mat.quadro, K = mat.carb, bb = [0, 0, 0], se = [-14, 49, 0], ht = [37, 56, 0], hb = [40.6, 43, 0], ra = [-41, 7], fa = [59, 7];
@@ -114,14 +116,11 @@ const monta = () => {
     sombra(bike); S.add(bike);
   }
   const noTubo = x => 49 + (x + 14) / 51 * 7, X1 = -7, X2 = 30, CY = -30;
-  const sup = [X1, X2].map(x => suporte(x, CY + noTubo(x) - 3.4));
-
-  /* luz de fim de tarde */
-  S.add(new T.HemisphereLight('#fff0dc', '#a87a55', .34));
-  const sol = new T.DirectionalLight('#ffe6c4', 1.95); sol.position.set(110, 150, 190); sol.castShadow = true;
-  const sc = sol.shadow.camera; sc.left = -130; sc.right = 130; sc.top = 110; sc.bottom = -110; sc.near = 60; sc.far = 460; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .12; sol.shadow.radius = 5; S.add(sol);
-
-  /* roteiro: um quadro por passo */
+  const sup = [X1, X2].map(x => suporte(x, CY + noTubo(x) - 3.4, (eixo, br) => {
+    eixo(cil(1.84, 1.84, 21, mat.pau, 56), 14.4); eixo(cil(1.7, 1.7, 6.6, mat.couro, 56), 28); eixo(cil(1.84, 1.84, 1.7, mat.pau, 56), 32);
+    const pta = new T.Mesh(new T.SphereGeometry(1.84, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat.pau); pta.scale.y = .16; eixo(pta, 32.85);
+    eixo(marca(), 15.5); // a garra fica no lado que aparece com o braço recolhido
+  }));
   const y1 = CY + noTubo(X1) - 3.4, y2 = CY + noTubo(X2) - 3.4;
   const Q = [ // olho, alvo, braço aberto, manípulo solto, bike
     { o: [62, 48, 128], a: [0, 20, 4], br: 0, mn: 0, bk: 0, r: 40 },
@@ -130,21 +129,93 @@ const monta = () => {
     { o: [X1 - 26, y1 + 21, 40], a: [X1 + 1, y1, 7], br: 1, mn: 0, bk: 0, r: 13 },
     { o: [70, 38, 268], a: [9, 6, 14], br: 1, mn: 0, bk: 1, r: 92 }
   ];
-  const mix = (a, b, t) => a + (b - a) * t, su = t => t * t * (3 - 2 * t);
+    return { Q, sup, fecha: -1, carga(e, pl) {
+      const ch = 1 - su(Math.min(1, e / .8)), ab = 1 - su(Math.max(0, (e - .72) / .28));
+      bike.visible = e > .004; bike.position.set(ch * 260, CY + ab * 7, 30.4 + ch * 14 + ab * 4); rodas.forEach(r => r.rotation.z = -ch * 7);
+    } };
+  };
+
+  /* roupas: um braço com sulcos e furos, aberto para a direita */
+  CENAS.roupas = () => {
+    const Y = 34, SULCOS = [7.4, 11.2, 15, 18.8, 22.6, 26.4], FUROS = [9.3, 13.1, 20.7, 24.5], R0 = 1.84, RS = 1.5, FIM = 32.4;
+    const sup = [suporte(0, Y, (eixo, br) => {
+      const p = [[0, 3.9], [R0, 3.9]]; for (const s of SULCOS) p.push([R0, s - .42], [R0 - .07, s - .36], [RS, s - .2], [RS, s + .2], [R0 - .07, s + .36], [R0, s + .42]);
+      p.push([R0, FIM - .7], [R0 - .08, FIM - .4], [R0 - .3, FIM - .12], [R0 - .62, FIM], [0, FIM]);
+      const g = new T.LatheGeometry(p.map(q => new T.Vector2(...q)), 56), uv = g.attributes.uv, ps = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setY(i, ps.getY(i) / 24);
+      const n = g.toNonIndexed(); n.computeVertexNormals(); // cantos vivos nos sulcos
+      { const N = n.attributes.normal, P = n.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z); if (r > R0 - .001 && Math.abs(N.getY(i)) < .2) N.setXYZ(i, x / r, 0, z / r); else if (r > .01) { const h = Math.hypot(N.getX(i), N.getZ(i)); N.setXYZ(i, x / r * h, N.getY(i), z / r * h); } } }
+      eixo(new T.Mesh(n, mat.pau), 0);
+      for (const s of SULCOS) eixo(cil(RS + .012, RS + .012, .46, mat.sulco, 56), s);
+      for (const z of FUROS) { const f = cil(.36, .36, .02, mat.fundo, 28); f.position.set(0, R0 - .004, z); br.add(f); const b = new T.Mesh(new T.TorusGeometry(.35, .035, 8, 28), mat.borda); b.rotation.x = Math.PI / 2; b.position.set(0, R0 - .025, z); br.add(b); }
+      const gr = new T.Group(), mk = marca(); mk.rotation.x = Math.PI / 2; mk.scale.set(1, .74, 1); gr.add(mk); gr.rotation.y = Math.PI; gr.position.z = 16.9; br.add(gr);
+    })];
+    const eixoZ = 6.1, roupas = [];
+    // cabide: gancho por cima do braço (sulco) ou com a ponta dentro do furo, haste e ombros
+    const cabide = arame => {
+      const c = new T.Group(), M1 = arame ? mat.arame : mat.plast, r = arame ? .13 : .3, k = RS + r, topo = -6.2;
+      const g = arame ? [[0, topo, 0], [0, -4.4, 0], [.35, -3.5, 0], [1.6, -2.4, 0], [2.35, -.6, 0], [2.2, 1.3, 0], [1.2, 2.55, 0], [.35, 2.6, 0], [.02, 2, 0], [0, 1, 0]]
+        : [[0, topo, 0], [0, -4.2, 0], [.25, -3.3, 0], [k * .92, -1.7, 0], [k + .05, 0, 0], [k * .72, k * .72, 0], [0, k, 0], [-k * .72, k * .72, 0], [-k - .05, .1, 0], [-k * .86, -.9, 0]];
+      c.add(curva(g, r, M1)); const o = arame ? .16 : .5;
+      for (const s of [1, -1]) c.add(curva([[0, topo, 0], [s * 2.6, topo - 1.1, 0], [s * 9, topo - 4.9, 0], [s * 16.5, topo - 8.8, 0], [s * 17.6, topo - 10, 0]], o, M1));
+      c.add(tubo([-17.6, topo - 10, 0], [17.6, topo - 10, 0], o * .8, o * .8, M1)); return c;
+    };
+    // camisa: corpo e mangas são tubos de tecido com dobras; gola e botões por cima
+    const camisa = (cor, H, sem) => {
+      const g = new T.Group(), m1 = M({ color: cor, roughness: .95, bumpMap: trama, bumpScale: .07, envMapIntensity: .22, side: 2 }), dob = (a, v) => Math.sin(a * 3 + sem) * .62 + Math.sin(a * 7 + sem * 2.3 + v * 2.4) * .5 + Math.sin(a * 13 - sem + v * 4) * .24;
+      const pano = (f, U, V) => { const p = [], uv = [], ix = []; for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) { p.push(...f(i / U * Math.PI * 2, j / V)); uv.push(i / U * 6, j / V * 6); } for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const a = j * (U + 1) + i, b = a + 1, c = a + U + 1, d = c + 1; ix.push(a, c, b, b, c, d); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); q.computeVertexNormals(); return new T.Mesh(q, m1); };
+      const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+      // ombro cai do pescoço para a manga; mais embaixo o tecido abre
+      g.add(pano((a, t0) => { const v = t0 ** 1.7, w = 20.5 - 1.6 * sm(0, .35, v) + 1.2 * v, d = (1.9 + 3 * sm(0, .22, v) + .5 * v) * Math.sqrt(Math.min(1, v / .035)), x = Math.cos(a) * w, cai = Math.abs(Math.cos(a)) * 8.2 * (1 - sm(.02, .5, v)); const amp = sm(.08, .7, v) * (Math.sin(a) > 0 ? 1 - .85 * Math.exp(-(Math.cos(a) ** 2) * 60) : 1); return [x + Math.cos(a) * dob(a, v) * amp * .6, -5.6 - cai - v * H + (v > .97 ? Math.cos(a * 2) * -1.6 : 0), Math.sin(a) * (d + dob(a, v) * amp)]; }, 96, 44));
+      for (const s of [1, -1]) {
+        const comp = H * .86; g.add(pano((a, v) => { const rr = (4.7 - 1.7 * v + (v > .9 ? .35 : 0)) * Math.sqrt(Math.min(1, v / .06)), cx = s * (17.4 + 7.2 * sm(0, .3, v) + 1.2 * v), cy = -13.3 - v * comp + (1 - v) * Math.cos(a) * -s * 1.5, cz = -.6 + 2.2 * v * v; const am = .5 * sm(.05, .4, v); return [cx + Math.cos(a) * (rr * .72 + dob(a + s, v * 3) * am), cy, cz + Math.sin(a) * (rr * .62 + dob(a, v * 3) * am)]; }, 40, 40));
+      }
+      const gola = (x0, x1, h, lado) => { const p = new T.Shape(); p.moveTo(0, 0); p.lineTo(x1, -1.6); p.lineTo(x0, -h); p.lineTo(-.2, -3.6); p.lineTo(0, 0); const q = new T.Mesh(new T.ExtrudeGeometry(p, { depth: .25, bevelEnabled: true, bevelSize: .15, bevelThickness: .12, bevelSegments: 2 }), m1); q.position.set(0, -4.9, lado * 2.2); return q; };
+      const pe = new T.Mesh(new T.CylinderGeometry(3.3, 5, 4.4, 40, 1, true), m1); pe.scale.z = .66; pe.position.set(0, -6.9, 0); g.add(pe);
+      for (const s of [1, -1]) { const q = gola(3.4, 4.4, 5.8); q.scale.x = s; q.position.set(s * .1, -4.7, 2.2); q.rotation.x = -.3; q.material = m1; q.material.side = 2; g.add(q); }
+      const fr = y => { const v = Math.max(.001, (-5.6 - y) / H); return (1.9 + 3 * sm(0, .22, v) + .5 * v) * Math.sqrt(Math.min(1, v / .035)) + .16 * sm(.08, .7, v) + .22; };
+      { const p = [], uv = [], ix = [], n = 40; for (let i = 0; i <= n; i++) { const y = -9.6 - i / n * (H - 5.4); for (const [x, z] of [[-1.35, -.5], [-1.3, 0], [1.3, 0], [1.35, -.5]]) { p.push(x, y, fr(y) + z); uv.push(x / 8, i / n * 6); } if (i < n) for (let k = 0; k < 3; k++) { const q = i * 4 + k; ix.push(q, q + 4, q + 1, q + 1, q + 4, q + 5); } }
+        const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); const w = q.toNonIndexed(); w.computeVertexNormals(); g.add(new T.Mesh(w, m1)); }
+      for (let i = 0; i < 6; i++) { const y = -14 - i * (H - 16) / 5.4, b = cil(.45, .45, .16, mat.botao, 20); b.rotation.x = Math.PI / 2; b.position.set(0, y, fr(y) + .05); g.add(b); }
+      return g;
+    };
+    const trama = tex(128, 128, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 4) { g.fillStyle = `rgba(255,255,255,${.12 + rnd() * .2})`; g.fillRect(i, 0, 2, h); g.fillStyle = `rgba(0,0,0,${.12 + rnd() * .2})`; g.fillRect(0, i, w, 2); } }); trama.repeat.set(5, 5);
+    // [lugar no braço, de arame no furo?, cor, comprimento, em que grupo entra]
+    for (const [z, ar, cor, H, q] of [[26.4, 0, '#a8906c', 66, 1], [20.7, 1, '#26402e', 70, 1], [22.6, 0, '#b9b0a2', 64, 2], [13.1, 1, '#6e2f20', 68, 2], [9.3, 1, '#a87412', 65, 2]]) {
+      const c = cabide(ar); c.add(camisa(cor, H, z)); sombra(c); c.position.set(0, Y, eixoZ + z); S.add(c); roupas.push({ c, z: eixoZ + z, q, ar });
+    }
+    const Q = [
+      { o: [-26, 34, 92], a: [13.5, Y - 2, 5], br: 0, mn: 0, bk: 0, r: 26 },
+      { o: [30, Y + 24, 46], a: [6, Y + 1.5, 5], br: 0, mn: 1, bk: 0, r: 13.5 },
+      { o: [-62, Y + 26, 72], a: [0, Y - 2, 18], br: 1, mn: 1, bk: 0, r: 23 },
+      { o: [-34, Y + 21, 38], a: [-1, Y, 9], br: 1, mn: 0, bk: 0, r: 12.5 },
+      { o: [-30, Y + 24, 56], a: [0, Y - 3.4, 27], br: 1, mn: 0, bk: .5, r: 10.5 },
+      { o: [-112, Y + 12, 118], a: [0, Y - 31, 16], br: 1, mn: 0, bk: 1, r: 50 }
+    ];
+    return { Q, sup, fecha: 1, carga(e) { // até a metade entram os dois primeiros; depois, o resto
+      roupas.forEach((u, i) => { const v = Math.min(1, Math.max(0, u.q === 1 ? e / .46 - i * .12 : (e - .5) / .46 - (i - 2) * .1)), k = 1 - su(v); u.c.visible = v > .01;
+        u.c.position.set(0, Y + (u.ar ? k * 7 : Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 6), u.z + Math.max(0, k - .12) * 150); u.c.rotation.z = Math.sin(v * 9) * k * .12; u.c.rotation.x = -k * .25; });
+    } };
+  };
+
+  /* luz de fim de tarde */
+  S.add(new T.HemisphereLight('#fff0dc', '#a87a55', .34));
+  const sol = new T.DirectionalLight('#ffe6c4', 1.95); sol.position.set(110, 150, 190); sol.castShadow = true;
+  const sc = sol.shadow.camera; sc.left = -130; sc.right = 130; sc.top = 110; sc.bottom = -110; sc.near = 60; sc.far = 460; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .12; sol.shadow.radius = 5; S.add(sol);
+
+  const { Q, sup, fecha, carga } = CENAS[CENA](), ULT = Q.length - 1;
   const est = { p: 0, br: 0, mn: 0, bk: 0, mx: 0, my: 0 }; let alvoM = [0, 0], tirada = false, W = 0, H = 0, deitado = true;
   const medir = () => { W = tela.clientWidth; H = tela.clientHeight; deitado = W > 820; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W, H, false); C.aspect = W / H; };
-  const progresso = () => { const r = secao.getBoundingClientRect(); return Math.min(4, Math.max(0, -r.top / innerHeight)); };
+  const progresso = () => { const r = secao.getBoundingClientRect(); return Math.min(ULT, Math.max(0, -r.top / innerHeight)); };
   const quadro = f => {
-    const p = progresso(), i = Math.min(3, Math.floor(p)), t = su(Math.min(1, Math.max(0, (p - i - .12) / .76))), a = Q[i], b = Q[i + 1];
+    const p = progresso(), i = Math.min(ULT - 1, Math.floor(p)), t = su(Math.min(1, Math.max(0, (p - i - .12) / .76))), a = Q[i], b = Q[i + 1];
     let br = mix(a.br, b.br, t), mn = mix(a.mn, b.mn, t), bk = mix(a.bk, b.bk, t);
-    if (tirada && p > 3.6) { bk = 0; br = est.bk > .12 ? 1 : 0; }
+    if (tirada && p > ULT - .4) { bk = 0; br = est.bk > .12 ? 1 : 0; }
     const s = 1 - Math.exp(-f * 9), l = tirada || est.solta > 0 ? 1 - Math.exp(-f * 3.4) : s;
     est.solta = Math.max(0, (est.solta || 0) - f);
     let mexeu = 0; const vai = (k, v, q) => { const d = (v - est[k]) * q; est[k] += d; mexeu += Math.abs(d); };
     vai('br', br, l); vai('mn', mn, s); vai('bk', bk, l); vai('mx', alvoM[0], s * .5); vai('my', alvoM[1], s * .5); mexeu += Math.abs(p - est.p); est.p = p;
-    sup.forEach((u, k) => { const x = Math.min(1, Math.max(0, est.br * 1.25 - k * .25)); u.br.rotation.y = -Math.PI / 2 * (1 - x); u.man.position.y = u.topo + est.mn * 1.5; u.man.rotation.y = est.mn * 11; });
-    const e = est.bk, ch = 1 - su(Math.min(1, e / .8)), ab = 1 - su(Math.max(0, (e - .72) / .28));
-    bike.visible = e > .004; bike.position.set(ch * 260, CY + ab * 7, 30.4 + ch * 14 + ab * 4); rodas.forEach(r => r.rotation.z = -ch * 7);
+    sup.forEach((u, k) => { const x = Math.min(1, Math.max(0, est.br * 1.25 - k * .25)); u.br.rotation.y = fecha * Math.PI / 2 * (1 - x); u.man.position.y = u.topo + est.mn * 1.5; u.man.rotation.y = est.mn * 11; });
+    carga(est.bk);
     // distância: o assunto (raio r) cabe na área livre ao lado ou acima do texto
     const raio = mix(a.r, b.r, t), tg = Math.tan(C.fov * Math.PI / 360), larg = deitado ? W * .62 : W * .96, alt = deitado ? H * .86 : H * .56, dist = raio / tg * H / Math.min(larg, alt * 1.35);
     const alvo = new T.Vector3(...a.a).lerp(new T.Vector3(...b.a), t), dir = new T.Vector3(...a.o).sub(new T.Vector3(...a.a)).normalize().lerp(new T.Vector3(...b.o).sub(new T.Vector3(...b.a)).normalize(), t).normalize();
@@ -161,9 +232,9 @@ const monta = () => {
   const tam = new ResizeObserver(() => { medir(); acorda(); }); tam.observe(tela);
   addEventListener('scroll', acorda, { passive: true });
   if (!calmo) secao.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { alvoM = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; acorda(); } }, { passive: true });
-  botao.onclick = () => { tirada = !tirada; est.solta = 3; botao.textContent = tirada ? 'Pendurar a bike' : 'Tirar a bike'; acorda(); };
+  if (botao) botao.onclick = () => { tirada = !tirada; est.solta = 3; botao.textContent = NOMES[+tirada]; acorda(); };
   medir(); quadro(1); tela.replaceChildren(R.domElement);
-  R.domElement.setAttribute('role', 'img'); R.domElement.setAttribute('aria-label', 'Modelo 3D do suporte: os braços abrem, travam e recebem a bicicleta conforme a página rola');
+  R.domElement.setAttribute('role', 'img'); R.domElement.setAttribute('aria-label', 'Modelo 3D do suporte: abre, trava e recebe a carga conforme a página rola');
 };
-try { monta(); } catch (e) { console.warn('3D indisponível, foto no lugar', e); botao.hidden = true; }
+try { monta(); } catch (e) { console.warn('3D indisponível, foto no lugar', e); if (botao) botao.hidden = true; }
 }

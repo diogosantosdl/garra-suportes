@@ -1,17 +1,21 @@
-// ===== CONFIGURAÇÃO =====
-// Coloque aqui o WhatsApp da Garra com 55 + DDD + número, só dígitos. Ex.: '5511999990000'
-// Vazio: os botões mandam por e-mail. Com número: o WhatsApp vira o botão principal.
-const WHATSAPP = '';
-const EMAIL = EMAIL_LOJA;
-
 {
 const $ = id => document.getElementById(id);
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const MODELO = PRODUTOS.find(p => p.id === document.body.dataset.modelo); // vazio na página inicial
+
+// endereços antigos, de quando havia um modelo só
+if (!MODELO && /^#(como|video|parede)$/.test(location.hash)) location.replace(PRODUTOS[0].pagina + '.html' + location.hash);
+
+/* ---------- Menu de modelos ---------- */
+const menu = document.querySelector('.menu');
+addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
 
 /* ---------- Olhos da pantera seguem o cursor ---------- */
 const fera = $('fera'), luz = $('luz');
-if (!calmo) {
+if (fera && !calmo) {
   let alvo = [0, 0], pos = [0, 0], raf = 0;
   const anda = () => {
     pos = pos.map((p, i) => p + (alvo[i] - p) * .14);
@@ -34,20 +38,23 @@ if (!calmo) {
 const abre = $('inicio'), foto = $('foto');
 if (!calmo) {
   document.documentElement.classList.add('rasga');
+  const mod = abre.classList.contains('mod');
+  // nas páginas de modelo o rasgo já começa aberto, ao lado do texto (embaixo dele no celular)
   const rasgo = (p, w, h) => {
-    const alonga = 1 - (1 - clamp(p / .42)) ** 2, abreL = clamp((p - .38) / .5) ** 2.2;
-    if (p <= .001) return 'polygon(0 0,0 0,0 0)';
+    const alonga = mod ? 1 : 1 - (1 - clamp(p / .42)) ** 2, abreL = clamp((p - (mod ? .08 : .38)) / (mod ? .7 : .5)) ** (mod ? 1.7 : 2.2);
+    if (!mod && p <= .001) return 'polygon(0 0,0 0,0 0)';
     if (abreL >= 1) return 'none';
+    const pe = w < 821, k0 = mod ? abreL : 1, y0 = mix(pe ? .56 : .02, -.12, k0), y1 = mix(pe ? 1.06 : 1.04, 1.12, k0), x0 = mix(pe ? .16 : .55, .17, k0), dx = mix(pe ? .235 : .125, .22, k0);
     let d = '';
-    const N = 22, inc = Math.min(w * .16, h * .22);
+    const N = 22, inc = Math.min(w * .16, h * .22) * (mod && pe ? mix(.55, 1, abreL) : 1), larg = mod ? mix(pe ? 58 : Math.min(w * .085, 128), Math.min(Math.max(w * .032, 22), 46), abreL) : Math.min(Math.max(w * .032, 22), 46);
     for (let k = 0; k < 4; k++) {
       const fim = clamp(alonga * 1.25 - k * .08) * (1.02 - Math.abs(k - 1.4) * .05);
-      const cx = w * (.17 + k * .22), A = [], B = [];
+      const cx = w * (x0 + k * dx), A = [], B = [], desce = mod ? (Math.abs(k - 1.4) * .06) * (1 - abreL) : 0;
       for (let i = 0; i <= N; i++) {
-        const t = i / N, y = h * (-.12 + 1.24 * t * fim) + (t - .5) * h * abreL * .5;
+        const t = i / N, y = h * (y0 + desce + (y1 - y0 - desce * 2) * t * fim) + (t - .5) * h * abreL * .5;
         const x = cx + inc * (1 - 2 * t * fim) - Math.sin(t * Math.PI) * inc * .28;
-        const serra = 1 + .22 * Math.sin(i * 2.7 + k * 5) * (1 - abreL);
-        const gordo = Math.min(Math.max(w * .032, 22), 46) * Math.sin(Math.PI * t ** .8) ** .7 * serra + w * .42 * abreL;
+        const serra = 1 + (mod ? .07 : .22) * Math.sin(i * 2.7 + k * 5) * (1 - abreL);
+        const gordo = larg * Math.sin(Math.PI * t ** .8) ** .7 * serra + w * .42 * abreL;
         A.push(`${(x - gordo * .5).toFixed(1)} ${y.toFixed(1)}`);
         B.unshift(`${(x + gordo * .5).toFixed(1)} ${y.toFixed(1)}`);
       }
@@ -67,36 +74,36 @@ if (!calmo) {
 }
 
 /* ---------- Vídeo com momentos ---------- */
-const v = $('v'), vb = $('vb'), DUR = 22.7;
-const MOMENTOS = [[0, 'Solta o manípulo'], [2.4, 'O braço gira e encosta na parede'], [6, 'Aberto, o manípulo desce e trava'], [20.3, 'Solta de novo e recolhe']];
-$('caps').innerHTML = MOMENTOS.map(([t, n], i) => `<li><button type="button" data-i="${i}"><span>0:${String(Math.floor(t)).padStart(2, '0')}</span>${n}</button></li>`).join('');
-const caps = [...$('caps').querySelectorAll('button')];
-// se o navegador barrar o som, o vídeo segue no mudo
-const vs = $('vs');
-const som = liga => { v.muted = !liga; vs.textContent = liga ? 'Desligar a música' : 'Ligar a música'; vs.setAttribute('aria-pressed', liga); };
-const toca = () => v.play().catch(e => { if (!v.muted && e.name === 'NotAllowedError') { som(false); v.play().catch(() => {}); } });
-vs.onclick = () => { const liga = v.muted; som(liga); if (liga) { v.volume = .8; if (v.paused) { pausou = false; toca(); } } };
-let pausou = calmo;
-const tempo = () => caps.forEach((b, i) => {
-  const a = MOMENTOS[i][0], f = MOMENTOS[i + 1]?.[0] ?? DUR, p = clamp((v.currentTime - a) / (f - a));
-  b.style.setProperty('--p', p); b.classList.toggle('on', p > 0 && p < 1);
-});
-v.ontimeupdate = tempo;
-v.onplay = () => vb.textContent = 'Pausar'; v.onpause = () => vb.textContent = 'Reproduzir';
-vb.onclick = () => { if (v.paused) { pausou = false; toca(); } else { pausou = true; v.pause(); } };
-$('caps').onclick = e => { const b = e.target.closest('button'); if (b) { v.currentTime = MOMENTOS[b.dataset.i][0] + .05; pausou = false; toca(); } };
-const verVideo = new IntersectionObserver(([e]) => { if (e.isIntersecting && !pausou) toca(); else if (!e.isIntersecting) v.pause(); }, { threshold: .35 });
-verVideo.observe(v);
+const v = $('v');
+if (v) {
+  const vb = $('vb'), sv = $('video'), DUR = +sv.dataset.dur, MOMENTOS = JSON.parse(sv.dataset.momentos);
+  $('caps').innerHTML = MOMENTOS.map(([t, n], i) => `<li><button type="button" data-i="${i}"><span>0:${String(Math.floor(t)).padStart(2, '0')}</span>${n}</button></li>`).join('');
+  const caps = [...$('caps').querySelectorAll('button')];
+  // se o navegador barrar o som, o vídeo segue no mudo
+  const vs = $('vs');
+  const som = liga => { v.muted = !liga; vs.textContent = liga ? 'Desligar a música' : 'Ligar a música'; vs.setAttribute('aria-pressed', liga); };
+  const toca = () => v.play().catch(e => { if (!v.muted && e.name === 'NotAllowedError') { som(false); v.play().catch(() => {}); } });
+  vs.onclick = () => { const liga = v.muted; som(liga); if (liga) { v.volume = .8; if (v.paused) { pausou = false; toca(); } } };
+  let pausou = calmo;
+  const tempo = () => caps.forEach((b, i) => {
+    const a = MOMENTOS[i][0], f = MOMENTOS[i + 1]?.[0] ?? DUR, p = clamp((v.currentTime - a) / (f - a));
+    b.style.setProperty('--p', p); b.classList.toggle('on', p > 0 && p < 1);
+  });
+  v.ontimeupdate = tempo;
+  v.onplay = () => vb.textContent = 'Pausar'; v.onpause = () => vb.textContent = 'Reproduzir';
+  vb.onclick = () => { if (v.paused) { pausou = false; toca(); } else { pausou = true; v.pause(); } };
+  $('caps').onclick = e => { const b = e.target.closest('button'); if (b) { v.currentTime = MOMENTOS[b.dataset.i][0] + .05; pausou = false; toca(); } };
+  const verVideo = new IntersectionObserver(([e]) => { if (e.isIntersecting && !pausou) toca(); else if (!e.isIntersecting) v.pause(); }, { threshold: .35 });
+  verVideo.observe(v);
+}
 
-/* ---------- Simulador de parede (medidas em metros) ---------- */
+/* ---------- Simuladores (medidas em metros) ---------- */
 const BIKES = { Estrada: [1.7, 1.0, .34], MTB: [1.85, 1.08, .37], Urbana: [1.8, 1.05, .35], Infantil: [1.35, .85, .25] };
 const PAREDES = ['Tijolo ou bloco', 'Concreto', 'Drywall', 'Não sei'];
 const opc = (nome, l, s) => l.map((x, i) => `<label><input type="radio" name="${nome}" id="${nome}${i}" value="${x}"${x === s ? ' checked' : ''}><span>${x}</span></label>`).join('');
-$('tipos').innerHTML = opc('tipo', Object.keys(BIKES), 'Estrada');
-$('tipos2').innerHTML = opc('pbike', Object.keys(BIKES), 'Estrada');
-$('mat').innerHTML = opc('pmat', PAREDES, 'Tijolo ou bloco');
-const val = n => document.querySelector(`input[name=${n}]:checked`).value;
+const val = n => document.querySelector(`input[name=${n}]:checked`)?.value;
 const m = x => x.toFixed(1).replace('.', ',') + ' m';
+const sim = $('parede');
 let cabem = 1;
 // desenho da bike: caixa de 1 x h, roda r (proporções da medida total)
 const bikeSVG = (x, y, L, H, r) => {
@@ -109,7 +116,7 @@ const bikeSVG = (x, y, L, H, r) => {
     l(s, [L * .305, H * .93], .03, '#000') + l([L * .24, H * .955], [L * .37, H * .945], .045, '#000') + l(ht, [L * .655, H * .9], .03, '#000') + l([L * .655, H * .9], [L * .75, H * .92], .035, '#000') +
     `<circle cx="${X(bb[0])}" cy="${Y(bb[1])}" r=".08" fill="none" stroke="#000" stroke-width=".03"/>` + br(.14) + br(.84);
 };
-const simula = () => {
+const simulaBike = () => {
   const W = +$('larg').value, A = +$('alt').value, t = val('tipo'), [L, H, r] = BIKES[t], F = .15, chao = .25;
   $('lo').textContent = m(W); $('ao').textContent = m(A);
   const n = Math.max(0, Math.floor((W - .1 + F) / (L + F) + 1e-6)), k = Math.max(0, Math.min(2, Math.floor((A - chao - .1 + F) / (H + F) + 1e-6)));
@@ -124,92 +131,102 @@ const simula = () => {
   $('leva').hidden = !cabem;
 };
 
-/* ---------- Catálogo (dados em produtos.js) ---------- */
-const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const linkZap = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
-const linkMail = (t, assunto) => `mailto:${EMAIL}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(t.replace(/\n/g, '\r\n'))}`;
-const linkContato = (t, assunto) => WHATSAPP ? linkZap(t) : linkMail(t, assunto);
-$('zap').hidden = !WHATSAPP; $('mail').className = WHATSAPP ? 'txt' : 'bt';
-const acha = id => PRODUTOS.find(p => p.id === id);
-const ver = p => p.historia || '#suporte-' + p.id;
-const foto1 = p => p.fotos?.[0] ? `<img src="${esc(p.fotos[0][0])}" alt="${esc(p.fotos[0][1])}" loading="lazy">` : '';
-const total = PRODUTOS.length + (MOSTRAR_EM_BREVE ? 1 : 0);
-$('grade').innerHTML = PRODUTOS.map(p => `<article class="pr${p.destaque ? ' gr' : ''}"><div class="im">${foto1(p)}</div><div class="t"><h3>${esc(p.nome)}</h3><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}${p.aviso ? `<p class="av">${esc(p.aviso)}</p>` : ''}
-  <div class="a"><button class="bt" type="button" data-pede="${esc(p.id)}">Quero este</button><a class="vaz" href="${esc(ver(p))}">${p.historia ? 'Ver funcionando' : 'Ver detalhes'}</a></div></div></article>`).join('') +
-  (MOSTRAR_EM_BREVE ? `<article class="pr br${total === 2 ? ' so' : ''}"><div class="im"><img src="pantera.jpg" alt="" loading="lazy"></div><div class="t"><h3>Vem mais suporte por aí</h3><p>Novos modelos estão a caminho. Conte o que você quer prender na parede e avisamos quando sair.</p>
-  <div class="a"><a class="bt pt"${WHATSAPP ? ' target="_blank" rel="noopener"' : ''} href="${linkContato('Oi! Quero saber dos próximos suportes da Garra. Eu queria um suporte para: ', 'Quero saber dos próximos suportes')}">Quero ser avisado</a></div></div></article>` : '');
-$('rod').innerHTML = PRODUTOS.map(p => `<a href="${esc(ver(p))}">${esc(p.nome)}</a>`).join('');
+// braço visto de lado, com um cabide em cada lugar ocupado
+const ROUPA = ['#e9dcc6', '#2f4a33', '#1a1a1a', '#ffc400', '#7a3b28', '#c9c4bb', '#5d6b57', '#3b3b3b', '#b98d5e', '#f4f1ea'];
+const simulaRoupas = () => {
+  const n = +$('larg').value, t = val('tipo'), S = +sim.dataset.sulcos, F = +sim.dataset.furos, por = t === 'Plástico' ? S : S + F, tot = n * por;
+  $('lo').textContent = n;
+  const col = n < 3 ? n : n === 4 ? 2 : 3, lin = Math.ceil(n / col), W = 50, H = 62; let s = `<rect width="${col * W}" height="${lin * H}" fill="#cda883"/><path d="M0 0H${col * 22}L${col * 6} ${lin * H}H0z" fill="#fff" opacity=".12"/><path d="M${col * 30} 0H${col * 41}L${col * 25} ${lin * H}H${col * 14}z" fill="#fff" opacity=".12"/>`;
+  for (let i = 0; i < n; i++) {
+    const x = (i % col) * W + 5, y = Math.floor(i / col) * H + 14, passo = 30 / S, lug = [];
+    for (let k = 0; k < S; k++) lug.push([x + 11 + k * passo, 0]);
+    if (por > S) for (let k = 0; k < F; k++) lug.push([x + 11 + (k < F / 2 ? k + .5 : k + S - F - .5) * passo, 1]);
+    lug.sort((a, b) => a[0] - b[0]);
+    s += `<path d="M${x} ${y - 5}h8v1.1h-6.8v8.8h6.8v1.1h-8z" fill="#222"/><rect x="${x + 2.6}" y="${y - 9}" width="1.2" height="4.4" fill="#111"/><rect x="${x + 1.7}" y="${y - 11}" width="3" height="2.6" fill="#111"/><rect x="${x + 2}" y="${y - 2.9}" width="6" height="6.8" fill="#9a938a"/><path d="M${x + 8} ${y - 3}h32.5q1.5 0 1.5 1.5v3.8q0 1.5 -1.5 1.5h-32.5z" fill="#e9b673" stroke="#8a5a2a" stroke-width=".3"/>`;
+    for (let k = 0; k < S; k++) s += `<rect x="${x + 10.35 + k * passo}" y="${y - 2.9}" width="1.3" height="6.6" fill="#a96f35"/>`;
+    lug.forEach(([lx, furo], k) => {
+      const c = ROUPA[(k + i * 3) % ROUPA.length], l = 1.25, h = 27 + (k * 7 + i * 5) % 9, arame = furo || t === 'Arame';
+      s += `<path d="M${lx} ${y + (furo ? -2.4 : -3.4)}v${furo ? 9.6 : 10.6}" stroke="${arame ? '#777' : '#111'}" stroke-width="${arame ? .45 : .95}"/><path d="M${lx} ${y + 6}L${lx + l} ${y + 9.5}L${lx + l * 1.25} ${y + 9 + h}H${lx - l * 1.25}L${lx - l} ${y + 9.5}z" fill="${c}" stroke="#000" stroke-opacity=".25" stroke-width=".25"/>`;
+    });
+  }
+  $('planta').setAttribute('viewBox', `0 0 ${col * W} ${lin * H}`); $('planta').innerHTML = s;
+  $('rt').textContent = `${n === 1 ? 'Em 1 suporte cabem' : `Em ${n} suportes cabem`} até ${tot} cabides${t === 'Os dois' ? `: ${n * S} de plástico e ${n * F} de arame` : ''}.`;
+};
+const simula = { bike: simulaBike, roupas: simulaRoupas }[sim?.dataset.sim];
+if (sim) {
+  $('tipos').innerHTML = sim.dataset.sim === 'bike' ? opc('tipo', Object.keys(BIKES), 'Estrada') : opc('tipo', ['Plástico', 'Arame', 'Os dois'], 'Os dois');
+  sim.addEventListener('input', simula);
+}
 
-// detalhes de um suporte que não tem apresentação própria: endereço #suporte-id
-const det = $('det');
-const mostra = () => {
-  const p = location.hash.startsWith('#suporte-') && acha(location.hash.slice(9));
-  if (!p || p.historia) { if (det.open) det.close(); return; }
-  det.innerHTML = `<button class="x" type="button" data-fecha aria-label="Fechar">×</button><div class="c"><div class="g"><div class="f" tabindex="0" aria-label="Fotos">${(p.fotos || []).map(f => `<img src="${esc(f[0])}" alt="${esc(f[1])}">`).join('')}</div>
-    ${p.fotos?.length > 1 ? '<div class="nv"><button type="button" data-f="-1" aria-label="Foto anterior">‹</button><button type="button" data-f="1" aria-label="Próxima foto">›</button></div>' : ''}</div>
-    <div class="t"><h2 id="detn">${esc(p.nome)}</h2><p>${esc(p.resumo)}</p>${p.preco ? `<strong>${esc(p.preco)}</strong>` : ''}${p.aviso ? `<p class="av">${esc(p.aviso)}</p>` : ''}
-    ${(p.pontos || []).map(x => `<div><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`).join('')}
-    ${p.medidas?.length ? `<dl>${p.medidas.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>` : ''}
-    <div><button class="bt" type="button" data-pede="${esc(p.id)}">Quero este</button></div></div></div>`;
-  if (!det.open) det.showModal(); det.scrollTop = 0;
+/* ---------- Avise-me: quando o suporte ainda não está à venda ---------- */
+const linkZap = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const linkMail = (t, assunto) => `mailto:${EMAIL_LOJA}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(t.replace(/\n/g, '\r\n'))}`;
+const avise = $('avise');
+if (avise) avise.onsubmit = async ev => {
+  ev.preventDefault();
+  const b = avise.querySelector('.bt'), d = $('aerro'), modelo = avise.dataset.modelo, email = $('aemail').value.trim();
+  b.disabled = true; d.className = 'erro'; d.textContent = 'Enviando…';
+  try {
+    if (/claude/.test(location.hostname)) throw 0; // prévia, sem servidor
+    const r = await fetch('/__forms.html', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'avise-me', subject: `Avise-me: ${modelo}`, modelo, email, sobrenome: $('amel').value }) });
+    if (!r.ok) throw 0;
+    avise.innerHTML = '<h3>Pronto, anotado</h3><p>Você recebe um e-mail quando ele entrar à venda.</p>';
+  } catch {
+    b.disabled = false; d.classList.add('ruim');
+    d.innerHTML = `Não conseguimos anotar agora. <a href="${linkMail(`Oi! Quero ser avisado quando o ${modelo} entrar à venda.`, `Avise-me: ${modelo}`).replace(/"/g, '&quot;')}">Avise por e-mail</a>`;
+  }
 };
-const limpaHash = () => { if (location.hash.startsWith('#suporte-')) history.replaceState(null, '', '#suportes'); };
-det.addEventListener('close', limpaHash);
-det.onclick = e => {
-  const f = e.target.closest('[data-f]');
-  if (f) { const c = det.querySelector('.f'); c.scrollBy({ left: c.clientWidth * f.dataset.f, behavior: 'smooth' }); }
-  if (e.target === det || e.target.closest('[data-fecha]')) det.close();
-};
-addEventListener('hashchange', mostra);
 
 /* ---------- Pedido ---------- */
+const form = $('form'), VENDA = PRODUTOS.filter(aVenda);
 const lim = x => clamp(Math.round(+x) || 0, 0, 50);
-const qtd = Object.fromEntries(PRODUTOS.map((p, i) => [p.id, i ? 0 : 1]));
-const conta = (p, q) => `${q} ${(p.conta || ['unidade', 'unidades'])[q === 1 ? 0 : 1]}`;
-$('itens').innerHTML = PRODUTOS.map(p => `<div class="item"><label for="q-${esc(p.id)}">${esc(p.nome)}<small>Número de ${esc((p.conta || ['', 'unidades'])[1])}</small></label><div class="cont"><button type="button" data-d="-1" data-id="${esc(p.id)}" aria-label="Diminuir ${esc(p.nome)}">−</button><input id="q-${esc(p.id)}" data-id="${esc(p.id)}" type="number" inputmode="numeric" min="0" max="50"><button type="button" data-d="1" data-id="${esc(p.id)}" aria-label="Aumentar ${esc(p.nome)}">+</button></div></div>`).join('');
-let texto = '';
-window.GARRA = {
-  itens: () => PRODUTOS.map(p => ({ id: p.id, qtd: qtd[p.id] })),
-  detalhes: () => (PRODUTOS.some(p => qtd[p.id] > 0 && p.usa === 'bike') ? `Bike: ${val('pbike')}. ` : '') + `Parede: ${val('pmat')}`
-};
-const pedido = () => {
-  const c = $('cidade').value.trim(), sel = PRODUTOS.filter(p => qtd[p.id] > 0), bike = sel.some(p => p.usa === 'bike');
-  $('fbike').hidden = !bike;
-  texto = sel.length ? `Oi! Quero fazer um pedido na Garra:\n${sel.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${bike ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o ${sel.every(p => p.preco) ? 'frete' : 'valor'} e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
-  dispatchEvent(new Event('garra:itens'));
-  $('msg').textContent = texto; $('zap').href = linkZap(texto); $('mail').href = linkMail(texto, sel.length ? 'Pedido no site da Garra' : 'Dúvida sobre os suportes');
-};
-const poe = (id, q) => { if (!(id in qtd)) return; qtd[id] = lim(q); $('q-' + id).value = qtd[id]; pedido(); };
-$('parede').addEventListener('input', simula);
-$('form').addEventListener('input', e => { const id = e.target.dataset.id; if (id) qtd[id] = lim(e.target.value); pedido(); });
-$('form').addEventListener('change', e => { const id = e.target.dataset.id; if (id) poe(id, e.target.value); });
-$('form').onsubmit = e => e.preventDefault();
-$('form').onclick = e => { const b = e.target.closest('[data-d]'); if (b) poe(b.dataset.id, qtd[b.dataset.id] + +b.dataset.d); };
-addEventListener('click', e => {
-  const b = e.target.closest?.('[data-pede]'); if (!b) return;
-  const id = b.dataset.pede, mexeu = PRODUTOS.some((p, i) => qtd[p.id] !== (i ? 0 : 1));
-  if (!mexeu && id !== PRODUTOS[0].id) poe(PRODUTOS[0].id, 0); // tira só a sugestão inicial
-  if (!qtd[id]) poe(id, 1);
-  if (det.open) det.close();
-  $('pedido').scrollIntoView();
+const guarda = { le() { try { return JSON.parse(sessionStorage.getItem('garra')); } catch { return null; } }, poe(d) { try { sessionStorage.setItem('garra', JSON.stringify(d)); } catch { } } };
+const inicial = MODELO && aVenda(MODELO) ? MODELO : VENDA[0], salvo = guarda.le(); // sem escolha guardada, sugere um do modelo da página
+const qtd = Object.fromEntries(VENDA.map(p => [p.id, salvo ? lim(salvo[p.id]) : +(p === inicial)]));
+let texto = '', escolheu = !!salvo;
+if (form) {
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  $('zap').hidden = !WHATSAPP; $('mail').className = WHATSAPP ? 'txt' : 'bt';
+  if ($('tipos2')) $('tipos2').innerHTML = opc('pbike', Object.keys(BIKES), 'Estrada');
+  $('mat').innerHTML = opc('pmat', PAREDES, 'Tijolo ou bloco');
+  const conta = (p, q) => `${q} ${(p.conta || ['unidade', 'unidades'])[q === 1 ? 0 : 1]}`;
+  $('itens').innerHTML = VENDA.map(p => `<div class="item"><label for="q-${p.id}">${esc(p.nome)}<small>${esc(p.preco)} cada. Número de ${esc((p.conta || ['', 'unidades'])[1])}</small></label><div class="cont"><button type="button" data-d="-1" data-id="${p.id}" aria-label="Diminuir ${esc(p.nome)}">−</button><input id="q-${p.id}" data-id="${p.id}" type="number" inputmode="numeric" min="0" max="50"><button type="button" data-d="1" data-id="${p.id}" aria-label="Aumentar ${esc(p.nome)}">+</button></div></div>`).join('');
+  const sel = () => VENDA.filter(p => qtd[p.id] > 0), temBike = () => sel().some(p => p.usa === 'bike');
+  window.GARRA = {
+    itens: () => VENDA.map(p => ({ id: p.id, qtd: qtd[p.id] })),
+    detalhes: () => (temBike() ? `Bike: ${val('pbike')}. ` : '') + `Parede: ${val('pmat')}`
+  };
+  const pedido = () => {
+    const c = $('cidade').value.trim(), s = sel(), regras = s.map(p => p.confirma).filter(Boolean);
+    if ($('fbike')) $('fbike').hidden = !temBike();
+    $('cconft').textContent = regras.length ? `Entendi que ${regras.join('; ')}.` : 'Conferi os suportes e as quantidades.';
+    texto = s.length ? `Oi! Quero fazer um pedido na Garra:\n${s.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${temBike() ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o frete e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
+    dispatchEvent(new Event('garra:itens'));
+    $('msg').textContent = texto; $('zap').href = linkZap(texto); $('mail').href = linkMail(texto, s.length ? 'Pedido no site da Garra' : 'Dúvida sobre os suportes');
+  };
+  const poe = (id, q, pessoa = true) => { if (!(id in qtd)) return; qtd[id] = lim(q); $('q-' + id).value = qtd[id]; if (pessoa) { escolheu = true; guarda.poe(qtd); } $('cconf').checked = false; pedido(); };
+  form.addEventListener('input', e => { const id = e.target.dataset.id; if (id) qtd[id] = lim(e.target.value); pedido(); });
+  form.addEventListener('change', e => { const id = e.target.dataset.id; if (id) poe(id, e.target.value); });
+  form.onsubmit = e => e.preventDefault();
+  form.onclick = e => { const b = e.target.closest('[data-d]'); if (b) poe(b.dataset.id, qtd[b.dataset.id] + +b.dataset.d); };
+  addEventListener('click', e => {
+    const id = e.target.closest?.('[data-pede]')?.dataset.pede; if (!id) return;
+    if (!escolheu && id !== inicial.id) poe(inicial.id, 0, false); // tira só a sugestão inicial
+    poe(id, qtd[id] || 1);
+    $('pedido').scrollIntoView();
+  });
+  if ($('leva')) $('leva').onclick = () => { document.querySelector(`input[name=pbike][value="${val('tipo')}"]`).checked = true; poe(MODELO.id, cabem); $('pedido').scrollIntoView(); };
+  $('copia').onclick = async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(texto); b.textContent = 'Mensagem copiada'; }
+    catch { getSelection().selectAllChildren($('msg')); b.textContent = 'Texto selecionado, copie'; }
+    setTimeout(() => b.textContent = 'Copiar mensagem', 2200);
+  };
+  VENDA.forEach(p => poe(p.id, qtd[p.id], false));
+} else addEventListener('click', e => { // página de um modelo que ainda não vende: leva o pedido para o início
+  const id = e.target.closest?.('[data-pede]')?.dataset.pede; if (!id) return;
+  if (!escolheu) for (const k in qtd) qtd[k] = 0;
+  qtd[id] = qtd[id] || 1; guarda.poe(qtd); location.href = 'index.html#pedido';
 });
-$('leva').onclick = () => { document.querySelector(`input[name=pbike][value="${val('tipo')}"]`).checked = true; poe('dobravel-bike', cabem); $('pedido').scrollIntoView(); };
-$('copia').onclick = async e => {
-  const b = e.currentTarget;
-  try { await navigator.clipboard.writeText(texto); b.textContent = 'Mensagem copiada'; }
-  catch { getSelection().selectAllChildren($('msg')); b.textContent = 'Texto selecionado, copie'; }
-  setTimeout(() => b.textContent = 'Copiar mensagem', 2200);
-};
-
-// guarda o que a pessoa preencheu se a página for atualizada no meio
-const IDS = ['larg', 'alt', 'cidade'], NOMES = ['tipo', 'pbike', 'pmat'];
-const inicia = d => {
-  if (d?.ids) IDS.forEach(i => d.ids[i] != null && ($(i).value = d.ids[i]));
-  if (d?.nomes) NOMES.forEach(n => { const e = [...document.getElementsByName(n)].find(x => x.value === d.nomes[n]); if (e) e.checked = true; });
-  simula(); PRODUTOS.forEach(p => poe(p.id, d?.qtd?.[p.id] ?? qtd[p.id]));
-};
-inicia(); mostra();
-const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ qtd: { ...qtd }, ids: Object.fromEntries(IDS.map(i => [i, $(i).value])), nomes: Object.fromEntries(NOMES.map(n => [n, val(n)])) }));
-if (hot?.ready) hot.ready(inicia); else if (hot?.data) inicia(hot.data);
+simula?.();
 }

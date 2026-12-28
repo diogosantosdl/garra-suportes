@@ -1,5 +1,5 @@
 [build]
-  command = "mkdir -p dist && cp *.html site.js suporte3d.js produtos.js compra.js *.jpg *.png *.mp4 *.woff2 dist/"
+  command = "node gera.mjs"
   publish = "dist"
   functions = "funcoes"
 

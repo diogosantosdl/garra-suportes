@@ -39,7 +39,7 @@ const calcula = async () => {
 const paga = async () => {
   const o = escolha(); if (ocupado) return; if (!o) return diz('Calcule o frete primeiro.', true);
   const ruim = [...caixa.querySelectorAll('#cend input')].find(i => !i.checkValidity());
-  if (ruim) { ruim.focus(); return diz(ruim.type === 'checkbox' ? 'Confirme o limite de peso para continuar.' : `Confira o campo: ${ruim.labels[0].textContent.trim()}.`, true); }
+  if (ruim) { ruim.focus(); return diz(ruim.type === 'checkbox' ? 'Marque a confirmação para continuar.' : `Confira o campo: ${ruim.labels[0].textContent.trim()}.`, true); }
   ocupado = true; $('cpaga').disabled = true; diz('Abrindo o Mercado Pago…');
   try {
     const v = k => $('c' + k).value;
@@ -54,7 +54,7 @@ const mascara = () => { const n = $('ccep').value.replace(/\D/g, '').slice(0, 8)
 const liga = d => {
   caixa.hidden = false; painel.hidden = true; $('campocidade').hidden = true;
   $('cvend').textContent = 'Vendido por ' + d.vendedor; $('rodvend').textContent = d.vendedor;
-  if (d.teste) $('cteste').hidden = false;
+  
   $('ccep').oninput = mascara; $('ccalc').onclick = calcula; $('cpaga').onclick = paga; $('cops').onchange = soma;
   $('cmail').onclick = () => { caixa.hidden = true; painel.hidden = false; $('campocidade').hidden = false; $('volta').hidden = false; };
   $('volta').onclick = () => { painel.hidden = true; caixa.hidden = false; $('campocidade').hidden = true; };
