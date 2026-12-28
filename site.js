@@ -38,15 +38,17 @@ if (fera && !calmo) {
 const abre = $('inicio'), foto = $('foto');
 if (!calmo) {
   document.documentElement.classList.add('rasga');
-  const mod = abre.classList.contains('mod');
+  const mod = abre.classList.contains('mod'), diz = abre.querySelector('.diz');
   // nas páginas de modelo o rasgo já começa aberto, ao lado do texto (embaixo dele no celular)
   const rasgo = (p, w, h) => {
     const alonga = mod ? 1 : 1 - (1 - clamp(p / .42)) ** 2, abreL = clamp((p - (mod ? .08 : .38)) / (mod ? .7 : .5)) ** (mod ? 1.7 : 2.2);
     if (!mod && p <= .001) return 'polygon(0 0,0 0,0 0)';
     if (abreL >= 1) return 'none';
-    const pe = w < 821, k0 = mod ? abreL : 1, y0 = mix(pe ? .56 : .02, -.12, k0), y1 = mix(pe ? 1.06 : 1.04, 1.12, k0), x0 = mix(pe ? .16 : .55, .17, k0), dx = mix(pe ? .235 : .125, .22, k0);
+    const fimTexto = diz ? diz.offsetTop + diz.offsetHeight - 58 : 0;
+    const pe = w < 821, k0 = mod ? abreL : 1, y0 = mix(pe ? Math.min(.9, Math.max(.56, fimTexto / h)) : .02, -.12, k0), y1 = mix(pe ? 1.06 : 1.04, 1.12, k0), ix = mod && !pe ? Math.min(w * .11, h * .22) : 0, xt = (Math.max(w * .05, 18) + Math.min(520, w * .42) + ix + w * .04 + 14) / w, // o rasgo começa depois do texto
+      x0 = mix(pe ? .16 : xt, .17, k0), dx = mix(pe ? .235 : (1 - ix / w * .5 - xt) / 3, .22, k0);
     let d = '';
-    const N = 22, inc = Math.min(w * .16, h * .22) * (mod && pe ? mix(.55, 1, abreL) : 1), larg = mod ? mix(pe ? 58 : Math.min(w * .085, 128), Math.min(Math.max(w * .032, 22), 46), abreL) : Math.min(Math.max(w * .032, 22), 46);
+    const N = 22, cheio = Math.min(w * .16, h * .22), inc = mod ? mix(pe ? cheio * .55 : ix, cheio, abreL) : cheio, larg = mod ? mix(pe ? 58 : Math.min(w * .08, 128), Math.min(Math.max(w * .032, 22), 46), abreL) : Math.min(Math.max(w * .032, 22), 46);
     for (let k = 0; k < 4; k++) {
       const fim = clamp(alonga * 1.25 - k * .08) * (1.02 - Math.abs(k - 1.4) * .05);
       const cx = w * (x0 + k * dx), A = [], B = [], desce = mod ? (Math.abs(k - 1.4) * .06) * (1 - abreL) : 0;
