@@ -28,6 +28,15 @@ const monta = () => {
     g.filter = 'none';
   }, true);
 
+  // a marca da garra, contornada da foto da peça: [cm ao longo do braço, ângulo em volta dele] x 100
+  const GARRA = [[[211,-24],[173,-21],[126,-15],[89,-7],[41,6],[3,19],[-32,35],[-57,47],[-122,93],[-119,94],[-113,91],[-79,72],[11,35],[110,2],[171,-15]],[[200,-62],[188,-61],[145,-56],[83,-45],[13,-29],[-34,-15],[-81,3],[-124,24],[-164,48],[-194,72],[-204,79],[-211,87],[-215,89],[-216,92],[-211,91],[-196,81],[-187,75],[-143,51],[-97,31],[-9,-1],[89,-32],[159,-51]],[[114,-82],[67,-76],[12,-65],[-37,-53],[-73,-42],[-114,-26],[-147,-11],[-188,12],[-204,23],[-210,29],[-205,28],[-154,5],[-117,-9],[-57,-30],[-22,-42],[36,-60],[63,-68]]];
+  const garraT = tex(512, 512, (g, w, h) => {
+    const X = y => w / 2 - y / 150 * w / 2, Y = x => h / 2 + x / 250 * h / 2; // a volta do braço fica na horizontal da textura
+    g.fillStyle = '#4d2210'; g.beginPath(); for (const c of GARRA) { c.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(y), Y(x))); g.closePath(); } g.fill();
+    g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(${rnd() > .5 ? '140,72,34' : '28,10,4'},.35)`; g.lineWidth = 1; const x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2, y + 5 + rnd() * 12); g.stroke(); }
+  }, true);
+  garraT.wrapS = garraT.wrapT = T.ClampToEdgeWrapping;
+
   paredeT.wrapS = paredeT.wrapT = T.MirroredRepeatWrapping; paredeT.repeat.set(5, 3); paredeT.offset.set(0, 0);
   /* reflexos de estúdio para o metal */
   const am = new T.Scene(); am.background = new T.Color('#8a827a').convertSRGBToLinear();
@@ -40,6 +49,7 @@ const monta = () => {
     parede: M({ map: paredeT, bumpMap: reboco, bumpScale: .12, roughness: 1, envMapIntensity: .3 }),
     aco: M({ color: '#2b2928', metalness: .85, roughness: .42, bumpMap: pele, bumpScale: .012 }), luva: M({ color: '#a49b90', metalness: 1, roughness: .3 }),
     preto: M({ color: '#141414', metalness: .5, roughness: .5 }), zinco: M({ color: '#c9c6c0', metalness: 1, roughness: .28 }),
+    garra: M({ map: garraT, transparent: true, roughness: .8, envMapIntensity: .4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
     pau: M({ map: veio, color: '#e6cdb0', roughness: .55, envMapIntensity: .6 }), couro: M({ color: '#5e2a1d', roughness: .55, bumpMap: pele, bumpScale: .05, envMapIntensity: .7 }),
     quadro: new T.MeshPhysicalMaterial(linear({ color: '#ffa900', roughness: .34, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .7 })),
     carb: M({ color: '#101010', roughness: .38, metalness: .2 }), pneu: M({ color: '#161616', roughness: .9 }), raio: M({ color: '#2a2a2a', metalness: .7, roughness: .4 })
@@ -72,8 +82,10 @@ const monta = () => {
     const eixo = (o, z) => { o.rotation.x = Math.PI / 2; o.position.z = z; br.add(o); };
     eixo(cil(1.98, 1.98, 7, mat.luva, 56), .4); eixo(cil(1.84, 1.84, 21, mat.pau, 56), 14.4);
     eixo(cil(1.7, 1.7, 6.6, mat.couro, 56), 28); eixo(cil(1.84, 1.84, 1.7, mat.pau, 56), 32);
+    // garra gravada no lado que fica para a frente quando o braço está recolhido
+    const gr = new T.Mesh(new T.CylinderGeometry(1.848, 1.848, 5, 48, 1, true, Math.PI / 2 - 1.5, 3), mat.garra); eixo(gr, 15.5);
     const pta = new T.Mesh(new T.SphereGeometry(1.84, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat.pau); pta.scale.y = .16; eixo(pta, 32.85);
-    g.add(br); sombra(g); S.add(g); return { man, br, topo };
+    g.add(br); sombra(g); gr.castShadow = false; S.add(g); return { man, br, topo };
   };
 
   /* bicicleta, vista de lado, roda da frente para a direita */
