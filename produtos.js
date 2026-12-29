@@ -69,7 +69,7 @@ const PRODUTOS = [
     nome: 'Suporte dobrável para roupas',
     curto: 'Para roupas',
     resumo: 'Um braço de madeira com sulcos e furos que deixam cada cabide no seu lugar. Usou, recolhe rente à parede.',
-    foto: ['roupas-sala.jpg', 'Suporte para roupas aberto na parede de uma lavanderia, com duas camisas penduradas em cabides pretos', '50% 14%'], // o último é a parte da foto que não pode ser cortada
+    foto: ['roupas-sala.jpg', 'Suporte para roupas aberto na parede de uma lavanderia, com duas camisas de ciclismo, uma laranja e uma preta, em cabides pretos', '50% 14%'], // o último é a parte da foto que não pode ser cortada
     preco: 'R$ 84,90',
     valor: 84.90,
     caixa: { altura: 5, largura: 15, comprimento: 30, peso: 0.5 }, // uma peça por caixa
@@ -80,7 +80,7 @@ const PRODUTOS = [
       titulo: 'Use os cabides que você já tem.',
       texto: 'Os de plástico ficam nos sulcos. Os de arame vão nos sulcos ou nos furos. Cada um no seu lugar, sem escorregar nem embolar.',
       foto: 'roupas.jpg', alta: 'roupas-alta.jpg',
-      alt: 'Braço de madeira com sulcos, furos e a garra gravada, com duas camisas penduradas em cabides pretos'
+      alt: 'Braço de madeira com sulcos, furos e a garra gravada, com duas camisas de ciclismo penduradas em cabides pretos'
     },
     cena: 'roupas',
     passos: [
@@ -96,9 +96,9 @@ const PRODUTOS = [
       titulo: 'Sulco para o plástico, furo para o arame',
       texto: 'A madeira recebe um selante que ajuda a protegê-la da umidade e do desgaste do tempo.',
       fotos: [
-        ['roupas-sulcos.jpg', 'Dois cabides pretos encaixados nos sulcos do braço de madeira, ao lado dos furos', 'Sulcos e furos', 'O gancho encaixa no sulco e não corre para o lado do vizinho. Entre um sulco e outro, o furo recebe a ponta do cabide de arame.'],
+        ['roupas-sulcos.jpg', 'Dois cabides pretos com camisas de ciclismo encaixados nos sulcos do braço de madeira, ao lado dos furos', 'Sulcos e furos', 'O gancho encaixa no sulco e não corre para o lado do vizinho. Entre um sulco e outro, o furo recebe a ponta do cabide de arame.'],
         ['roupas-base.jpg', 'Base de aço em U presa na parede, com o manípulo recartilhado em cima', 'Base de aço em U', 'Abraça a ponta do braço por cima e por baixo. Um parafuso é o eixo, o outro é a trava.'],
-        ['roupas-sala.jpg', 'Suporte aberto na parede de uma lavanderia, com duas camisas penduradas', 'Da lavanderia ao quarto', 'Para a camisa que acabou de passar, a roupa de amanhã ou a do pedal. Fora de uso, o braço volta para a parede.', '50% 14%']
+        ['roupas-sala.jpg', 'Suporte aberto na parede de uma lavanderia, com duas camisas de ciclismo penduradas', 'Da lavanderia ao quarto', 'Para a camisa do pedal, a roupa de amanhã ou a que acabou de passar. Fora de uso, o braço volta para a parede.', '50% 14%']
       ]
     },
     video: {

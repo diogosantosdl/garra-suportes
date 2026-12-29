@@ -51,7 +51,7 @@ const monta = () => {
     aco: M({ color: '#2b2928', metalness: .85, roughness: .42, bumpMap: pele, bumpScale: .012 }), luva: M({ color: '#a49b90', metalness: 1, roughness: .3 }),
     preto: M({ color: '#141414', metalness: .5, roughness: .5 }), zinco: M({ color: '#c9c6c0', metalness: 1, roughness: .28 }),
     garra: M({ map: garraT, transparent: true, roughness: .8, envMapIntensity: .4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
-    sulco: M({ map: veio, color: '#a06f3c', roughness: .7, envMapIntensity: .3 }), fundo: M({ color: '#1d0f07', roughness: 1 }), borda: M({ color: '#a9743f', roughness: .7 }), plast: M({ color: '#141414', roughness: .45, metalness: .1 }), arame: M({ color: '#8f8c88', metalness: .95, roughness: .3 }), botao: M({ color: '#e9dfcf', roughness: .4 }),
+    sulco: M({ map: veio, color: '#a06f3c', roughness: .7, envMapIntensity: .3 }), fundo: M({ color: '#1d0f07', roughness: 1 }), borda: M({ color: '#a9743f', roughness: .7 }), plast: M({ color: '#141414', roughness: .45, metalness: .1 }), arame: M({ color: '#8f8c88', metalness: .95, roughness: .3 }), ziper: M({ color: '#17181a', roughness: .5, metalness: .3 }),
     pau: M({ map: veio, color: '#e6cdb0', roughness: .55, envMapIntensity: .6 }), couro: M({ color: '#5e2a1d', roughness: .55, bumpMap: pele, bumpScale: .05, envMapIntensity: .7 }),
     quadro: new T.MeshPhysicalMaterial(linear({ color: '#ffa900', roughness: .34, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .7 })),
     carb: M({ color: '#101010', roughness: .38, metalness: .2 }), pneu: M({ color: '#161616', roughness: .9 }), raio: M({ color: '#2a2a2a', metalness: .7, roughness: .4 })
@@ -159,29 +159,35 @@ const monta = () => {
       for (const s of [1, -1]) c.add(curva([[0, topo, 0], [s * 2.6, topo - 1.1, 0], [s * 9, topo - 4.9, 0], [s * 16.5, topo - 8.8, 0], [s * 17.6, topo - 10, 0]], o, M1));
       c.add(tubo([-17.6, topo - 10, 0], [17.6, topo - 10, 0], o * .8, o * .8, M1)); return c;
     };
-    // camisa: corpo e mangas são tubos de tecido com dobras; gola e botões por cima
-    const camisa = (cor, H, sem) => {
-      const g = new T.Group(), m1 = M({ color: cor, roughness: .95, bumpMap: trama, bumpScale: .07, envMapIntensity: .22, side: 2 }), dob = (a, v) => Math.sin(a * 3 + sem) * .62 + Math.sin(a * 7 + sem * 2.3 + v * 2.4) * .5 + Math.sin(a * 13 - sem + v * 4) * .24;
-      const pano = (f, U, V) => { const p = [], uv = [], ix = []; for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) { p.push(...f(i / U * Math.PI * 2, j / V)); uv.push(i / U * 6, j / V * 6); } for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const a = j * (U + 1) + i, b = a + 1, c = a + U + 1, d = c + 1; ix.push(a, c, b, b, c, d); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); q.computeVertexNormals(); return new T.Mesh(q, m1); };
+    // tecido de ciclismo desenhado: furinhos, faixas na diagonal, costuras e barra. O topo do desenho é o ombro
+    const malha = (cor, faixa, manga) => { const t = tex(manga ? 512 : 1536, manga ? 512 : 1536, (g, w, h) => {
+      g.fillStyle = cor; g.fillRect(0, 0, w, h);
+      const alto = v => Math.max(0, v) ** (manga ? 1 : 1 / 1.7) * h, risca = (v0, v1) => { g.beginPath(); for (const [v, d] of [[v0, 1], [v1, -1]]) for (let k = 0; k <= 80; k++) { const u = d > 0 ? k / 80 : 1 - k / 80; g.lineTo(u * w, alto(v - .115 * Math.cos(u * Math.PI * 2))); } g.fill(); };
+      g.fillStyle = faixa; if (manga) g.fillRect(0, h * .84, w, h); else { risca(.33, .405); risca(.445, .52); g.fillRect(0, alto(.972), w, h); }
+      const n = manga ? 60 : 210; for (let y = 0; y < n * 1.4; y++) for (let x = 0; x < n; x++) { g.fillStyle = (x + y) % 2 ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.09)'; g.fillRect(x * w / n, y * h / n / 1.4, w / n * .55, h / n * .4); }
+      if (!manga) { g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 4; for (const s of [1, -1]) { g.beginPath(); for (let k = 0; k <= 30; k++) { const v = .02 + k / 30 * .24, x = .2 + (k / 30) ** .7 * .62; g.lineTo(Math.acos(s * x) / Math.PI / 2 * w, alto(v)); } g.stroke(); } }
+    }, true); t.flipY = false; return t; };
+    // camisa de ciclismo: corpo e mangas são tubos de tecido com dobras; gola alta e zíper por cima
+    const camisa = (cor, faixa, H, sem) => {
+      const g = new T.Group(), mk = (map, o) => M({ map, roughness: .86, envMapIntensity: .25, side: 2, ...o }), m1 = mk(malha(cor, faixa)), m2 = mk(malha(cor, faixa, 1)), dob = (a, v) => Math.sin(a * 3 + sem) * .42 + Math.sin(a * 7 + sem * 2.3 + v * 2.4) * .3 + Math.sin(a * 13 - sem + v * 4) * .12;
+      const pano = (f, U, V, m = m1) => { const p = [], uv = [], ix = []; for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) { p.push(...f(i / U * Math.PI * 2, j / V)); uv.push(i / U, j / V); } for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const a = j * (U + 1) + i, b = a + 1, c = a + U + 1, d = c + 1; ix.push(a, c, b, b, c, d); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); q.computeVertexNormals(); return new T.Mesh(q, m); };
       const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
       // ombro cai do pescoço para a manga; mais embaixo o tecido abre
-      g.add(pano((a, t0) => { const v = t0 ** 1.7, w = 20.5 - 1.6 * sm(0, .35, v) + 1.2 * v, d = (1.9 + 3 * sm(0, .22, v) + .5 * v) * Math.sqrt(Math.min(1, v / .035)), x = Math.cos(a) * w, cai = Math.abs(Math.cos(a)) * 8.2 * (1 - sm(.02, .5, v)); const amp = sm(.08, .7, v) * (Math.sin(a) > 0 ? 1 - .85 * Math.exp(-(Math.cos(a) ** 2) * 60) : 1); return [x + Math.cos(a) * dob(a, v) * amp * .6, -5.6 - cai - v * H + (v > .97 ? Math.cos(a * 2) * -1.6 : 0), Math.sin(a) * (d + dob(a, v) * amp)]; }, 96, 44));
+      g.add(pano((a, t0) => { const v = t0 ** 1.7, w = 20.5 - 1.6 * sm(0, .35, v) + 1.2 * v, d = (1.9 + 3 * sm(0, .22, v) + .5 * v) * Math.sqrt(Math.min(1, v / .035)), x = Math.cos(a) * w, cai = Math.abs(Math.cos(a)) * 8.2 * (1 - sm(.02, .5, v)); const amp = sm(.08, .7, v) * (Math.sin(a) > 0 ? 1 - .85 * Math.exp(-(Math.cos(a) ** 2) * 60) : 1); return [x + Math.cos(a) * dob(a, v) * amp * .6, -5.6 - cai - v * H + sm(.8, 1, v) * (1 - Math.sin(a)) * 2.2, Math.sin(a) * (d + dob(a, v) * amp)]; }, 96, 44));
       for (const s of [1, -1]) {
-        const comp = H * .86; g.add(pano((a, v) => { const rr = (4.7 - 1.7 * v + (v > .9 ? .35 : 0)) * Math.sqrt(Math.min(1, v / .06)), cx = s * (17.4 + 7.2 * sm(0, .3, v) + 1.2 * v), cy = -13.3 - v * comp + (1 - v) * Math.cos(a) * -s * 1.5, cz = -.6 + 2.2 * v * v; const am = .5 * sm(.05, .4, v); return [cx + Math.cos(a) * (rr * .72 + dob(a + s, v * 3) * am), cy, cz + Math.sin(a) * (rr * .62 + dob(a, v * 3) * am)]; }, 40, 40));
+        const comp = 17.5; g.add(pano((a, v) => { const rr = (5.6 - .5 * v) * Math.sqrt(Math.min(1, v / .06)), cx = s * (15.4 + 6.6 * sm(0, .5, v) + 2.6 * v), cy = -12.1 - v * comp + (1 - v) * Math.cos(a) * -s * 1.5, cz = -.6 + 2.2 * v * v; const am = .5 * sm(.05, .4, v); return [cx + Math.cos(a) * (rr * .72 + dob(a + s, v * 3) * am), cy, cz + Math.sin(a) * (rr * .62 + dob(a, v * 3) * am)]; }, 40, 40, m2));
       }
-      const gola = (x0, x1, h, lado) => { const p = new T.Shape(); p.moveTo(0, 0); p.lineTo(x1, -1.6); p.lineTo(x0, -h); p.lineTo(-.2, -3.6); p.lineTo(0, 0); const q = new T.Mesh(new T.ExtrudeGeometry(p, { depth: .25, bevelEnabled: true, bevelSize: .15, bevelThickness: .12, bevelSegments: 2 }), m1); q.position.set(0, -4.9, lado * 2.2); return q; };
-      const pe = new T.Mesh(new T.CylinderGeometry(3.3, 5, 4.4, 40, 1, true), m1); pe.scale.z = .66; pe.position.set(0, -6.9, 0); g.add(pe);
-      for (const s of [1, -1]) { const q = gola(3.4, 4.4, 5.8); q.scale.x = s; q.position.set(s * .1, -4.7, 2.2); q.rotation.x = -.3; q.material = m1; q.material.side = 2; g.add(q); }
+      const pe = new T.Mesh(new T.CylinderGeometry(3.7, 5, 4.8, 40, 1, true), M({ color: cor, roughness: .86, bumpMap: trama, bumpScale: .05, envMapIntensity: .25, side: 2 })); pe.scale.z = .5; pe.position.set(0, -6.9, 0); g.add(pe);
       const fr = y => { const v = Math.max(.001, (-5.6 - y) / H); return (1.9 + 3 * sm(0, .22, v) + .5 * v) * Math.sqrt(Math.min(1, v / .035)) + .16 * sm(.08, .7, v) + .22; };
-      { const p = [], uv = [], ix = [], n = 40; for (let i = 0; i <= n; i++) { const y = -9.6 - i / n * (H - 5.4); for (const [x, z] of [[-1.35, -.5], [-1.3, 0], [1.3, 0], [1.35, -.5]]) { p.push(x, y, fr(y) + z); uv.push(x / 8, i / n * 6); } if (i < n) for (let k = 0; k < 3; k++) { const q = i * 4 + k; ix.push(q, q + 4, q + 1, q + 1, q + 4, q + 5); } }
-        const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); const w = q.toNonIndexed(); w.computeVertexNormals(); g.add(new T.Mesh(w, m1)); }
-      for (let i = 0; i < 6; i++) { const y = -14 - i * (H - 16) / 5.4, b = cil(.45, .45, .16, mat.botao, 20); b.rotation.x = Math.PI / 2; b.position.set(0, y, fr(y) + .05); g.add(b); }
+      { const p = [], uv = [], ix = [], n = 40; for (let i = 0; i <= n; i++) { const y = -9.6 - i / n * (H - 4.6); for (const [x, z] of [[-.5, -.4], [-.42, 0], [.42, 0], [.5, -.4]]) { p.push(x, y, fr(y) + z); uv.push(x / 8, i / n * 6); } if (i < n) for (let k = 0; k < 3; k++) { const q = i * 4 + k; ix.push(q, q + 4, q + 1, q + 1, q + 4, q + 5); } }
+        const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); const w = q.toNonIndexed(); w.computeVertexNormals(); g.add(new T.Mesh(w, mat.ziper)); }
+g.add(tubo([0, -4.5, 1.8], [0, -10, fr(-10) - .12], .36, .4, mat.ziper)); const px = new T.Mesh(new T.BoxGeometry(.6, 1.5, .22), mat.zinco); px.position.set(0, -5.9, 2.32); px.rotation.x = -.18; g.add(px);
       return g;
     };
     const trama = tex(128, 128, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 4) { g.fillStyle = `rgba(255,255,255,${.12 + rnd() * .2})`; g.fillRect(i, 0, 2, h); g.fillStyle = `rgba(0,0,0,${.12 + rnd() * .2})`; g.fillRect(0, i, w, 2); } }); trama.repeat.set(5, 5);
-    // [lugar no braço, de arame no furo?, cor, comprimento, em que grupo entra]
-    for (const [z, ar, cor, H, q] of [[26.4, 0, '#a8906c', 66, 1], [20.7, 1, '#26402e', 70, 1], [22.6, 0, '#b9b0a2', 64, 2], [13.1, 1, '#6e2f20', 68, 2], [9.3, 1, '#a87412', 65, 2]]) {
-      const c = cabide(ar); c.add(camisa(cor, H, z)); sombra(c); c.position.set(0, Y, eixoZ + z); S.add(c); roupas.push({ c, z: eixoZ + z, q, ar });
+    // [lugar no braço, de arame no furo?, cor, cor das faixas, comprimento, em que grupo entra]
+    for (const [z, ar, cor, faixa, H, q] of [[26.4, 0, '#e8641b', '#1b1c1f', 52, 1], [20.7, 1, '#26272b', '#e8641b', 53, 1], [22.6, 0, '#e9e4da', '#1b1c1f', 52, 2], [13.1, 1, '#1593a5', '#f2b705', 53, 2], [9.3, 1, '#f2b705', '#1b1c1f', 52, 2]]) {
+      const c = cabide(ar); c.add(camisa(cor, faixa, H, z)); sombra(c); c.position.set(0, Y, eixoZ + z); S.add(c); roupas.push({ c, z: eixoZ + z, q, ar });
     }
     const Q = [
       { o: [-26, 34, 92], a: [13.5, Y - 2, 5], br: 0, mn: 0, bk: 0, r: 26 },
@@ -189,7 +195,7 @@ const monta = () => {
       { o: [-62, Y + 26, 72], a: [0, Y - 2, 18], br: 1, mn: 1, bk: 0, r: 23 },
       { o: [-34, Y + 21, 38], a: [-1, Y, 9], br: 1, mn: 0, bk: 0, r: 12.5 },
       { o: [-30, Y + 24, 56], a: [0, Y - 3.4, 27], br: 1, mn: 0, bk: .5, r: 10.5 },
-      { o: [-112, Y + 12, 118], a: [0, Y - 31, 16], br: 1, mn: 0, bk: 1, r: 50 }
+      { o: [-112, Y + 12, 118], a: [0, Y - 27.5, 16], br: 1, mn: 0, bk: 1, r: 46 }
     ];
     return { Q, sup, fecha: 1, carga(e) { // até a metade entram os dois primeiros; depois, o resto
       roupas.forEach((u, i) => { const v = Math.min(1, Math.max(0, u.q === 1 ? e / .46 - i * .12 : (e - .5) / .46 - (i - 2) * .1)), k = 1 - su(v); u.c.visible = v > .01;
