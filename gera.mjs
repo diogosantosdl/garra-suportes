@@ -38,12 +38,8 @@ const fundo = (a, tag) => `<div class="foto" id="foto">
 
 const lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0];
 const ideia = `${WHATSAPP ? ' target="_blank" rel="noopener"' : ''} href="${contato('Oi! Quero saber dos próximos suportes da Garra. Eu queria um suporte para: ', 'Quero saber dos próximos suportes')}"`;
-// a garra rasga o preto e aparece um painel para cada modelo (até 4; com mais que isso, a vitrine completa vem logo abaixo)
-const painel = p => `
-    <article class="lam"><div class="den"><picture><source media="(max-width:820px),(max-aspect-ratio:1/1)" srcset="${p.abertura.foto}"><img src="${p.abertura.alta || p.abertura.foto}" alt="${e(p.abertura.alt)}"></picture></div>
-      <div class="rot"><div><h2><a href="${pag(p)}">${e(p.nome)}</a></h2><div class="pc">${preco(p)}${aVenda(p) ? '' : '<span>Em breve</span>'}</div>
-        <div class="a"><a class="bt" href="${pag(p)}">Ver funcionando</a>${aVenda(p) ? `<button class="txt" type="button" data-pede="${p.id}">Quero este</button>` : `<a class="txt" href="${pag(p)}#pedido">Avise-me</a>`}</div></div></div></article>`;
-
+// foto que aparece quando a garra rasga a tela na página inicial: sem produto nem preço, só a imagem da marca
+const CAPA = PRODUTOS[0].abertura;
 const abreCasa = `<section class="abre" id="inicio"><div class="palco">
   <div class="cena">
     <div class="fera" id="fera">
@@ -54,10 +50,8 @@ const abreCasa = `<section class="abre" id="inicio"><div class="palco">
     <div class="fala"><h1>Sua parede pode muito mais do que segurar quadro.</h1>
       <div><p>Suportes de parede ${lista(PRODUTOS.map(p => p.curto.toLowerCase()))}. Escolha o seu e veja ele funcionando em 3D.</p><a class="bt" href="#suportes">Ver os suportes</a></div></div>
   </div>
-  <div class="foto leque" id="foto">${PRODUTOS.slice(0, 4).map(painel).join('')}${MOSTRAR_EM_BREVE && PRODUTOS.length < 4 ? `
-    <article class="lam mais"><div class="rot"><div><h2>Vem mais por aí</h2><p>O que você quer prender na parede?</p><a class="bt pt"${ideia}>Contar minha ideia</a></div></div></article>` : ''}
-  </div>
-</div><span class="anc" id="suportes"></span></section>`;
+  ${fundo(CAPA, 'h2')}
+</div></section>`;
 
 const abreModelo = p => `<section class="abre mod" id="inicio"><div class="palco">
   <div class="cena"><div class="diz"><h1>${e(p.nome)}</h1><p>${e(p.abertura.texto)}</p>
@@ -68,7 +62,7 @@ const abreModelo = p => `<section class="abre mod" id="inicio"><div class="palco
 
 const cartao = p => `<article class="pr"><div class="im">${aVenda(p) ? '' : '<span class="sel">Em breve</span>'}<img src="${p.foto[0]}" alt="${e(p.foto[1])}"${pos(p.foto[2])} loading="lazy"></div><div class="t"><h3>${e(p.nome)}</h3><p>${e(p.resumo)}</p>${preco(p)}${p.aviso ? `<p class="av">${e(p.aviso)}</p>` : ''}
   <div class="a"><a class="bt" href="${pag(p)}">Ver funcionando</a>${aVenda(p) ? `<button class="vaz" type="button" data-pede="${p.id}">Quero este</button>` : `<a class="vaz" href="${pag(p)}#pedido">Quero ser avisado</a>`}</div></div></article>`;
-const vitrine = PRODUTOS.length <= 4 ? '' : `<section class="vit" id="todos"><div><h2>Todos os suportes</h2><div class="grade" data-n="${PRODUTOS.length}">${PRODUTOS.map(cartao).join('\n')}
+const vitrine = `<section class="vit" id="suportes"><div><h2>Nossos suportes</h2><div class="grade" data-n="${PRODUTOS.length}">${PRODUTOS.map(cartao).join('\n')}
 ${MOSTRAR_EM_BREVE ? `<article class="pr br"><div class="im"><img src="pantera.jpg" alt="" loading="lazy"></div><div class="t"><h3>Vem mais suporte por aí</h3><p>Novos modelos estão a caminho. Conte o que você quer prender na parede e avisamos quando sair.</p>
   <div class="a"><a class="bt pt"${ideia}>Contar minha ideia</a></div></div></article>` : ''}</div></div></section>`;
 const tambem = p => { const o = PRODUTOS.filter(x => x !== p).slice(0, 3); return o.length ? `<section class="tambem"><div><h2>${o.length > 1 ? 'Outros suportes Garra' : 'Conheça o outro Garra'}</h2><div class="grade" data-n="${o.length}">${o.map(cartao).join('\n')}</div></div></section>` : ''; };
@@ -171,7 +165,7 @@ fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: tru
 for (const f of fs.readdirSync('.')) if (/\.(jpg|png|mp4|woff2|css)$/.test(f) || ['site.js', 'compra.js', 'suporte3d.js', 'produtos.js', 'obrigado.html', 'politicas.html', '404.html', '__forms.html'].includes(f)) fs.copyFileSync(f, `${D}/${f}`);
 
 pagina({ arq: 'index.html', titulo: 'Garra Suportes', capa: 'compartilhar.jpg', desc: `Suportes de parede ${lista(PRODUTOS.map(p => p.curto.toLowerCase()))}. Veja cada um funcionando em 3D e compre com frete para todo o Brasil.`,
-  busca: 'Site e loja da Garra Suportes, suportes de parede para bike, para roupas e outros usos. Página inicial em que a garra rasga a tela e mostra um painel para cada modelo, pedido com frete por CEP e dúvidas. Preto e amarelo, olhos de pantera que seguem o cursor.',
+  busca: 'Site e loja da Garra Suportes, suportes de parede para bike, para roupas e outros usos. Página inicial com vitrine de modelos, pedido com frete por CEP e dúvidas. Preto e amarelo, olhos de pantera que seguem o cursor.',
   corpo: [topo(null, [['#suportes', 'Modelos'], ['#comprar', 'Como comprar'], ['#duvidas', 'Dúvidas']]), abreCasa, '<main id="conteudo">', vitrine, comprar, pedido, duvidas(DUVIDAS), '</main>', rodape()].join('\n') });
 for (const p of PRODUTOS) {
   const s = SIM[p.simulador];

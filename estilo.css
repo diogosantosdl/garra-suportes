@@ -59,10 +59,10 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .mod .a{display:flex;flex-wrap:wrap;gap:12px}.mod .a .txt{display:inline-flex;align-items:center;min-height:54px;padding:8px 20px;border:2px solid #fff;font-weight:600;text-decoration:none}.mod .a .txt:hover{border-color:var(--ouro);color:var(--ouro)}
 @media(min-width:821px){.mod .diz{width:min(520px,42vw)}html:not(.rasga) .mod .cena{min-height:70svh}}
 @media(max-width:820px){.mod .cena{justify-content:flex-start;padding-top:96px}.mod h1{font-size:clamp(33px,9.4vw,54px)}.mod .diz{gap:14px}.mod .diz p{font-size:17px}.mod .a{gap:10px}.mod .a .bt,.mod .a .txt{min-height:50px;padding:8px 16px;font-size:16px}.mod .a .bt{padding:8px 20px}html:not(.rasga) .mod .cena{padding-bottom:36px}}
-.rasga .abre{height:300svh}.rasga .abre.mod{height:220svh}
+.rasga .abre{height:260svh}.rasga .abre.mod{height:220svh}
 .rasga .palco{position:sticky;top:0;height:100svh;overflow:hidden}
 .rasga .cena{position:absolute;inset:0}
-.rasga .foto:not(.cheia)>h2,.rasga .foto:not(.cheia) .rot{opacity:0}
+.rasga .foto:not(.cheia)>h2{opacity:0}
 .rasga .foto{position:absolute;inset:64px 0 0;height:auto;min-height:0;clip-path:polygon(0 0,0 0,0 0);will-change:clip-path}
 .vit{background:#000;padding:clamp(60px,8vw,112px) var(--gut)}
 .vit>div{max-width:1240px;margin:auto}.vit h2{margin-bottom:clamp(26px,3.4vw,46px)}
@@ -176,26 +176,6 @@ footer img{width:min(300px,70vw)}footer p{color:#cfcfcf}
 .tambem .grade[data-n="2"] .pr,.tambem .grade[data-n="3"] .pr{flex-direction:column}.tambem .grade[data-n="2"] .pr{grid-column:span 3}.tambem .grade[data-n="3"] .pr{grid-column:span 2}.tambem .grade:not([data-n="1"]) .im{flex:none;aspect-ratio:1.42;min-height:0}
 @media(max-width:700px){.tambem .grade .pr{grid-column:1/-1!important;flex-direction:column}.tambem .pr .im{flex:none;aspect-ratio:1.42;min-height:0}}
 
-/* painéis da página inicial: um por modelo, cortados na inclinação da garra. O texto fica na parede vazia do alto da foto */
-.anc{position:absolute;left:0;top:calc(72% - 72svh)}html:not(.rasga) .anc{position:static;display:block}
-.leque{display:flex;gap:10px;background:#000;color:#000;--s:9svh}
-.lam{position:relative;flex:1 1 0;overflow:hidden;background:var(--parede);transform:skewX(-10deg);transition:flex-grow .5s cubic-bezier(.3,.8,.3,1)}
-.lam:first-child{margin-left:calc(-1*var(--s))}.lam:last-child{margin-right:calc(-1*var(--s))}
-.den{position:absolute;inset:0 calc(-1.1*var(--s));transform:skewX(10deg)}.leque .den img{object-position:50% 86%}
-.rot{position:absolute;left:34px;right:20px;top:clamp(20px,3.6svh,44px);transition:opacity .3s}.lam:first-child .rot{left:calc(var(--s) + 34px)}
-.rot>div{transform:skewX(10deg);transform-origin:0 0;display:grid;gap:12px;justify-items:start}
-.rot h2{font-size:clamp(24px,2.5vw,42px);max-width:10em}.rot h2 a{text-decoration:none}.rot h2 a::after{content:"";position:absolute;inset:-60px -40px -100svh}
-.rot .pc{display:flex;align-items:center;gap:14px}.rot strong{font-size:26px;font-stretch:112%}.rot .pc span{background:var(--ouro);font-weight:700;padding:3px 12px}
-.rot .a{display:flex;flex-wrap:wrap;gap:10px;position:relative}.rot .a .bt{background:#000;color:#fff}.rot .a .bt:hover{background:var(--couro)}.rot .bt{min-height:50px;padding:8px 22px}
-.rot .txt{min-height:50px;padding:6px 18px;border:2px solid #000;background:none;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.rot .txt:hover{background:#000;color:#fff}.leque :focus-visible{outline-color:#000}
-.lam.mais{flex:0 0 calc(clamp(190px,17vw,280px) + 2*var(--s));background:var(--ouro)}.lam:last-child .rot{right:calc(2*var(--s) + 14px)}.mais p{font-weight:500;font-size:18px}.mais h2{font-size:clamp(24px,2.3vw,34px)}.mais .rot .bt{min-height:46px;padding:8px 16px;font-size:16px}
-@media(hover:hover) and (min-width:821px) and (min-aspect-ratio:1/1){.lam:not(.mais):hover{flex-grow:1.22}}
-@media(max-width:820px),(max-aspect-ratio:1/1){.leque{flex-direction:column;gap:7px;--s:4vw}.rasga .leque{min-height:0}html:not(.rasga) .foto.leque{height:auto;min-height:0}html:not(.rasga) .lam{flex:none;height:max(300px,60vw)}html:not(.rasga) .lam.mais{height:240px}
-.lam{transform:skewY(-4deg)}.lam:first-child{margin:calc(-1*var(--s)) 0 0}.lam:last-child{margin:0 0 calc(-1*var(--s))}.den{inset:calc(-1.1*var(--s)) 0;transform:skewY(4deg)}.leque .den img{object-position:50% 46%}
-.lam:not(.mais) .rot,.lam:first-child .rot{left:0;right:0;top:auto;bottom:-1px;padding:11px 20px 12px 16px;background:#000;color:#fff}.lam:last-child:not(.mais) .rot{right:0;padding-bottom:calc(10px + 2*var(--s))}.lam:not(.mais) .rot>div{transform:none;grid-template-columns:1fr auto;gap:4px 14px;align-items:baseline}
-.lam:not(.mais) .rot h2{font-size:clamp(18px,5vw,30px);max-width:none}.rot strong{font-size:clamp(17px,4.6vw,26px);color:var(--ouro)}.lam:not(.mais) .rot .a{display:none}.rot h2 a::after{inset:-100svh -100vw 0 -20px}
-.lam.mais{flex:.6 1 0}.lam.mais .rot{left:18px;right:18px;top:0;bottom:0;display:grid;align-items:center}.mais .rot>div{transform:skewY(4deg);transform-origin:50% 50%;gap:7px}.mais h2{font-size:24px}.mais p{font-size:16px}}
-@media(max-width:820px) and (max-height:700px){.mais p{display:none}}
 /* como comprar */
 .cmp{background:#fff;color:#000;padding:clamp(60px,8vw,112px) var(--gut)}.cmp>div{max-width:1240px;margin:auto}.cmp h2{margin-bottom:clamp(30px,4vw,54px)}
 .cmp ol{list-style:none;margin:0;padding:0;counter-reset:p;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,60px)}
