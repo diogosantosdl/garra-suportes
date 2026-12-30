@@ -254,3 +254,4 @@ button.fixo{border:0;text-align:left;cursor:pointer}
 @media(max-width:820px){body[data-passo="1"] .fixo{transform:none;visibility:visible}body[data-passo="1"]:has(#loja[hidden]) .fixo,body[data-passo="1"]:has(#cheio[hidden]) .fixo{visibility:hidden}body[data-passo] footer{padding-bottom:96px}}
 body[data-passo] .fixo.off{transform:translateY(90px);visibility:hidden}
 .loja{color-scheme:light}.cps .cp{align-self:end}
+.csenha{position:relative}.csenha input{padding-right:58px}.csenha button{position:absolute;right:2px;top:2px;width:50px;height:48px;border:0;background:none;display:grid;place-items:center;cursor:pointer}.csenha button:hover{background:#f2f2f2}.csenha svg{width:26px;height:26px;fill:none;stroke:#000;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.csenha .ve .risco{display:none}.csenha input::-ms-reveal{display:none}
