@@ -8,7 +8,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import catalogo from '../produtos.js';
 
-const { PRODUTOS, CEP_ORIGEM, EMAIL_LOJA } = catalogo;
+const { PRODUTOS, CEP_ORIGEM, EMAIL_LOJA, somaPedido } = catalogo;
 const MAX_ITENS = 5;
 const env = k => (process.env[k] || '').trim();
 const ativa = () => !!(env('MP_TOKEN') && env('ME_TOKEN') && env('VENDEDOR'));
@@ -84,8 +84,8 @@ const pagar = async req => {
   if (b.confirma !== true) throw new Aviso('Marque a confirmação para continuar.');
 
   const op = (await cota(cep, itens)).find(o => o.id === Number(b.frete));
-  const produtos = cent(itens.reduce((s, i) => s + i.p.valor * i.q, 0));
-  if (!op || cent(produtos + op.valor) !== cent(Number(b.total))) throw new Aviso('O valor do frete mudou. Calcule de novo para continuar.', 409);
+  const conta = somaPedido(itens.map(i => ({ id: i.p.id, qtd: i.q }))), produtos = conta.total; // já com o preço do kit
+  if (!op || cent(produtos + op.valor) !== cent(Number(b.total))) throw new Aviso('O valor do pedido mudou. Calcule o frete de novo para continuar.', 409);
   const total = cent(produtos + op.valor);
   const ref = 'GARRA-' + Date.now().toString(36).toUpperCase() + randomInt(1296).toString(36).toUpperCase().padStart(2, '0');
   const site = new URL(req.url).origin;
@@ -93,7 +93,7 @@ const pagar = async req => {
   const volta = v => `${site}/obrigado.html?situacao=${v}&pedido=${ref}`;
   // O endereço fica guardado aqui até o pagamento cair. O Mercado Pago só devolve o número do pedido.
   await loja().setJSON(`pedido-${ref}`, {
-    ref, total, lista: itens.map(i => `${i.q}x ${i.p.nome}`).join(', '), frete: `${op.nome}, ${reais(op.valor)}, ${op.dias} dias úteis`,
+    ref, total, lista: itens.map(i => `${i.q}x ${i.p.nome}`).join(', ') + (conta.desconto ? ' (preço de kit)' : ''), frete: `${op.nome}, ${reais(op.valor)}, ${op.dias} dias úteis`,
     nome: cli.nome, email: cli.email, telefone: cli.fone, detalhes: txt(b.detalhes, 160),
     entrega: `${cli.rua}, ${cli.numero}${cli.complemento ? ' - ' + cli.complemento : ''}, ${cli.bairro}, ${cli.cidade}/${cli.uf}, CEP ${cep.slice(0, 5)}-${cep.slice(5)}`
   });
@@ -108,7 +108,7 @@ const pagar = async req => {
         address: { zip_code: cep, street_name: cli.rua.slice(0, 100), street_number: cli.numero.slice(0, 10), neighborhood: cli.bairro.slice(0, 55), city: cli.cidade.slice(0, 40), state: cli.uf, ...(cli.complemento && { complement: cli.complemento }) }
       },
       items: [
-        ...itens.map(({ p, q }) => ({ title: `${p.nome} - Garra`, unit_price: p.valor.toFixed(2), quantity: q, external_code: p.id.slice(0, 30) })),
+        ...conta.linhas.map(l => ({ title: `${l.nome} - Garra`, unit_price: l.valor.toFixed(2), quantity: l.qtd, external_code: l.id.slice(0, 30) })),
         { title: `Frete - ${op.nome}`, unit_price: op.valor.toFixed(2), quantity: 1, external_code: 'frete' }
       ],
       config: { statement_descriptor: 'GARRA', online: { success_url: volta('ok'), pending_url: volta('pendente'), failure_url: volta('falhou'), auto_return: 'approved' } }
