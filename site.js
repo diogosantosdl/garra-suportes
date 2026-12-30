@@ -1,3 +1,5 @@
+// quem entra pelo endereço antigo vai para o novo, na mesma página
+if (location.hostname === 'garra-suportes.netlify.app') location.replace('https://garrasuportes.com.br' + location.pathname + location.search + location.hash);
 {
 const $ = id => document.getElementById(id);
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;

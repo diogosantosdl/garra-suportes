@@ -2,7 +2,7 @@
 // A Netlify roda isto sozinha a cada publicação. Para ver no computador: node gera.mjs e abra a pasta dist.
 import fs from 'node:fs'; import crypto from 'node:crypto'; import { createRequire } from 'node:module';
 const { PRODUTOS, DUVIDAS, MOSTRAR_EM_BREVE, WHATSAPP, EMAIL_LOJA, aVenda } = createRequire(import.meta.url)('./produtos.js');
-const SITE = 'https://garra-suportes.netlify.app/', PREVIA = !!process.env.PREVIA, D = process.env.SAIDA || 'dist';
+const SITE = 'https://garrasuportes.com.br/', PREVIA = !!process.env.PREVIA, D = process.env.SAIDA || 'dist';
 const e = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const v = f => `${f}?v=${crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8)}`;
 const pos = x => x ? ` style="object-position:${x}"` : ''; // que parte da foto aparece quando ela é cortada

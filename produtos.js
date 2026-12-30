@@ -13,7 +13,7 @@ const DRYWALL = ['Posso instalar em drywall?', 'Só com a fixação certa: diret
 const PRODUTOS = [
   {
     id: 'dobravel-bike',                    // sem espaço nem acento; não mude depois
-    pagina: 'bike',                         // endereço: garra-suportes.netlify.app/bike
+    pagina: 'bike',                         // endereço: garrasuportes.com.br/bike
     nome: 'Suporte dobrável para bike',
     curto: 'Para bike',                     // nome no menu
     resumo: 'Dois braços de madeira com selante, faixa de couro e base de aço. Abre, trava, segura a bike e recolhe rente à parede.',
