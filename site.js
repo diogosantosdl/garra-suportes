@@ -10,11 +10,6 @@ const MODELO = PRODUTOS.find(p => p.id === document.body.dataset.modelo); // vaz
 // endereços antigos, de quando havia um modelo só
 if (!MODELO && /^#(como|video|parede)$/.test(location.hash)) location.replace(PRODUTOS[0].pagina + '.html' + location.hash);
 
-/* ---------- Menu de modelos ---------- */
-const menu = document.querySelector('.menu');
-addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
-addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
-
 /* ---------- Olhos da pantera seguem o cursor ---------- */
 const fera = $('fera'), luz = $('luz');
 if (fera && !calmo) {
@@ -181,74 +176,13 @@ if (avise) avise.onsubmit = async ev => {
   }
 };
 
-/* ---------- Pedido ---------- */
-const form = $('form'), VENDA = PRODUTOS.filter(aVenda);
-const lim = x => clamp(Math.round(+x) || 0, 0, 50);
-const guarda = { le() { try { return JSON.parse(sessionStorage.getItem('garra')); } catch { return null; } }, poe(d) { try { sessionStorage.setItem('garra', JSON.stringify(d)); } catch { } } };
-const inicial = MODELO && aVenda(MODELO) ? MODELO : VENDA[0], salvo = guarda.le(); // sem escolha guardada, sugere um do modelo da página
-const qtd = Object.fromEntries(VENDA.map(p => [p.id, salvo ? lim(salvo[p.id]) : +(p === inicial)]));
-let texto = '', escolheu = !!salvo;
-if (form) {
-  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  $('zap').hidden = !WHATSAPP; $('mail').className = WHATSAPP ? 'txt' : 'bt';
-  if ($('tipos2')) $('tipos2').innerHTML = opc('pbike', Object.keys(BIKES), 'Estrada');
-  $('mat').innerHTML = opc('pmat', PAREDES, 'Tijolo ou bloco');
-  const conta = (p, q) => `${q} ${(p.conta || ['unidade', 'unidades'])[q === 1 ? 0 : 1]}`;
-  $('itens').innerHTML = VENDA.map(p => `<div class="item"><label for="q-${p.id}">${esc(p.nome)}<small>${esc(p.preco)} cada. Número de ${esc((p.conta || ['', 'unidades'])[1])}</small></label><div class="cont"><button type="button" data-d="-1" data-id="${p.id}" aria-label="Diminuir ${esc(p.nome)}">−</button><input id="q-${p.id}" data-id="${p.id}" type="number" inputmode="numeric" min="0" max="50"><button type="button" data-d="1" data-id="${p.id}" aria-label="Aumentar ${esc(p.nome)}">+</button></div></div>`).join('');
-  const sel = () => VENDA.filter(p => qtd[p.id] > 0), temBike = () => sel().some(p => p.usa === 'bike');
-  window.GARRA = {
-    itens: () => VENDA.map(p => ({ id: p.id, qtd: qtd[p.id] })),
-    detalhes: () => (temBike() ? `Bike: ${val('pbike')}. ` : '') + `Parede: ${val('pmat')}`
-  };
-  // falta um modelo para fechar um kit? oferece
-  const dica = s => {
-    const d = $('dica'), k = KITS.find(k => { const f = k.itens.filter(i => !qtd[i]); return f.length === 1 && k.itens.every(i => i in qtd) && s.length; }), tem = somaPedido(window.GARRA.itens()).desconto;
-    d.hidden = !k && !tem; if (d.hidden) return;
-    if (tem) { d.innerHTML = '<span>Preço de kit aplicado: você economiza ' + esc(tem.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })) + '.</span>'; return; }
-    const p = PRODUTOS.find(p => p.id === k.itens.find(i => !qtd[i]));
-    d.innerHTML = `<span>Com o ${esc(p.nome[0].toLowerCase() + p.nome.slice(1))}, o ${esc(k.nome)} sai por <b>${esc(k.preco)}</b>.</span><button type="button" data-kit="${k.id}">Completar o kit</button>`;
-  };
-  const pedido = () => {
-    const c = $('cidade').value.trim(), s = sel(), regras = s.map(p => p.confirma).filter(Boolean);
-    if ($('fbike')) $('fbike').hidden = !temBike();
-    $('cconft').textContent = regras.length ? `Entendi que ${regras.join('; ')}.` : 'Conferi os suportes e as quantidades.';
-    texto = s.length ? `Oi! Quero fazer um pedido na Garra:\n${s.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${temBike() ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o frete e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
-    if (s.length && somaPedido(window.GARRA.itens()).desconto) texto = texto.replace('\nQual o frete', '\nCom o preço de kit\nQual o frete');
-    dica(s); dispatchEvent(new Event('garra:itens'));
-    $('msg').textContent = texto; $('zap').href = linkZap(texto); $('mail').href = linkMail(texto, s.length ? 'Pedido no site da Garra' : 'Dúvida sobre os suportes');
-  };
-  const poe = (id, q, pessoa = true) => { if (!(id in qtd)) return; qtd[id] = lim(q); $('q-' + id).value = qtd[id]; if (pessoa) { escolheu = true; guarda.poe(qtd); } $('cconf').checked = false; pedido(); };
-  form.addEventListener('input', e => { const id = e.target.dataset.id; if (id) qtd[id] = lim(e.target.value); pedido(); });
-  form.addEventListener('change', e => { const id = e.target.dataset.id; if (id) poe(id, e.target.value); });
-  form.onsubmit = e => e.preventDefault();
-  form.onclick = e => { const b = e.target.closest('[data-d]'); if (b) poe(b.dataset.id, qtd[b.dataset.id] + +b.dataset.d); };
-  addEventListener('click', e => {
-    const b = e.target.closest?.('[data-kit]'), kit = b && KITS.find(k => k.id === b.dataset.kit);
-    if (kit) { kit.itens.forEach(i => poe(i, qtd[i] || 1)); if (!form.contains(b)) $('pedido').scrollIntoView(); else $('dica').focus(); return; }
-    const id = e.target.closest?.('[data-pede]')?.dataset.pede; if (!id) return;
-    if (!escolheu && id !== inicial.id) poe(inicial.id, 0, false); // tira só a sugestão inicial
-    poe(id, qtd[id] || 1);
-    $('pedido').scrollIntoView();
-  });
-  if ($('leva')) $('leva').onclick = () => { document.querySelector(`input[name=pbike][value="${val('tipo')}"]`).checked = true; poe(MODELO.id, cabem); $('pedido').scrollIntoView(); };
-  $('copia').onclick = async e => {
-    const b = e.currentTarget;
-    try { await navigator.clipboard.writeText(texto); b.textContent = 'Mensagem copiada'; }
-    catch { getSelection().selectAllChildren($('msg')); b.textContent = 'Texto selecionado, copie'; }
-    setTimeout(() => b.textContent = 'Copiar mensagem', 2200);
-  };
-  VENDA.forEach(p => poe(p.id, qtd[p.id], false));
-} else addEventListener('click', e => { // página de um modelo que ainda não vende: leva o pedido para o início
-  const kit = KITS.find(k => k.id === e.target.closest?.('[data-kit]')?.dataset.kit), id = e.target.closest?.('[data-pede]')?.dataset.pede; if (!id && !kit) return;
-  if (!escolheu) for (const k in qtd) qtd[k] = 0;
-  for (const i of kit ? kit.itens : [id]) qtd[i] = qtd[i] || 1; guarda.poe(qtd); location.href = 'index.html#pedido';
-});
+if ($('leva')) $('leva').onclick = () => ADICIONA(MODELO.id, cabem);
 simula?.();
 
-/* ---------- Botão de compra fixo no celular: some na abertura e no pedido, onde já existe outro ---------- */
+/* ---------- Botão de compra fixo no celular: some na abertura e no fim, onde já existe outro ---------- */
 const fixo = $('fixo');
 if (fixo) {
   const vistos = new Set(), olha = new IntersectionObserver(l => { l.forEach(e => vistos[e.isIntersecting ? 'add' : 'delete'](e.target)); const v = !vistos.size; fixo.classList.toggle('on', v); fixo.inert = !v; document.body.classList.toggle('comfixo', v); });
-  [$('inicio'), $('pedido')].forEach(x => olha.observe(x));
+  [$('inicio'), $('leve')].forEach(x => olha.observe(x));
 }
 }
