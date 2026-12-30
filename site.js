@@ -200,12 +200,21 @@ if (form) {
     itens: () => VENDA.map(p => ({ id: p.id, qtd: qtd[p.id] })),
     detalhes: () => (temBike() ? `Bike: ${val('pbike')}. ` : '') + `Parede: ${val('pmat')}`
   };
+  // falta um modelo para fechar um kit? oferece
+  const dica = s => {
+    const d = $('dica'), k = KITS.find(k => { const f = k.itens.filter(i => !qtd[i]); return f.length === 1 && k.itens.every(i => i in qtd) && s.length; }), tem = somaPedido(window.GARRA.itens()).desconto;
+    d.hidden = !k && !tem; if (d.hidden) return;
+    if (tem) { d.innerHTML = '<span>Preço de kit aplicado: você economiza ' + esc(tem.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })) + '.</span>'; return; }
+    const p = PRODUTOS.find(p => p.id === k.itens.find(i => !qtd[i]));
+    d.innerHTML = `<span>Com o ${esc(p.nome[0].toLowerCase() + p.nome.slice(1))}, o ${esc(k.nome)} sai por <b>${esc(k.preco)}</b>.</span><button type="button" data-kit="${k.id}">Completar o kit</button>`;
+  };
   const pedido = () => {
     const c = $('cidade').value.trim(), s = sel(), regras = s.map(p => p.confirma).filter(Boolean);
     if ($('fbike')) $('fbike').hidden = !temBike();
     $('cconft').textContent = regras.length ? `Entendi que ${regras.join('; ')}.` : 'Conferi os suportes e as quantidades.';
     texto = s.length ? `Oi! Quero fazer um pedido na Garra:\n${s.map(p => `• ${p.nome}: ${conta(p, qtd[p.id])}`).join('\n')}\n${temBike() ? `Tipo de bike: ${val('pbike')}\n` : ''}Parede: ${val('pmat')}${c ? `\nEntrega em: ${c}` : ''}\nQual o frete e o prazo?` : 'Oi! Quero tirar uma dúvida sobre os suportes da Garra.';
-    dispatchEvent(new Event('garra:itens'));
+    if (s.length && somaPedido(window.GARRA.itens()).desconto) texto = texto.replace('\nQual o frete', '\nCom o preço de kit\nQual o frete');
+    dica(s); dispatchEvent(new Event('garra:itens'));
     $('msg').textContent = texto; $('zap').href = linkZap(texto); $('mail').href = linkMail(texto, s.length ? 'Pedido no site da Garra' : 'Dúvida sobre os suportes');
   };
   const poe = (id, q, pessoa = true) => { if (!(id in qtd)) return; qtd[id] = lim(q); $('q-' + id).value = qtd[id]; if (pessoa) { escolheu = true; guarda.poe(qtd); } $('cconf').checked = false; pedido(); };
@@ -214,6 +223,8 @@ if (form) {
   form.onsubmit = e => e.preventDefault();
   form.onclick = e => { const b = e.target.closest('[data-d]'); if (b) poe(b.dataset.id, qtd[b.dataset.id] + +b.dataset.d); };
   addEventListener('click', e => {
+    const b = e.target.closest?.('[data-kit]'), kit = b && KITS.find(k => k.id === b.dataset.kit);
+    if (kit) { kit.itens.forEach(i => poe(i, qtd[i] || 1)); if (!form.contains(b)) $('pedido').scrollIntoView(); else $('dica').focus(); return; }
     const id = e.target.closest?.('[data-pede]')?.dataset.pede; if (!id) return;
     if (!escolheu && id !== inicial.id) poe(inicial.id, 0, false); // tira só a sugestão inicial
     poe(id, qtd[id] || 1);
@@ -228,9 +239,16 @@ if (form) {
   };
   VENDA.forEach(p => poe(p.id, qtd[p.id], false));
 } else addEventListener('click', e => { // página de um modelo que ainda não vende: leva o pedido para o início
-  const id = e.target.closest?.('[data-pede]')?.dataset.pede; if (!id) return;
+  const kit = KITS.find(k => k.id === e.target.closest?.('[data-kit]')?.dataset.kit), id = e.target.closest?.('[data-pede]')?.dataset.pede; if (!id && !kit) return;
   if (!escolheu) for (const k in qtd) qtd[k] = 0;
-  qtd[id] = qtd[id] || 1; guarda.poe(qtd); location.href = 'index.html#pedido';
+  for (const i of kit ? kit.itens : [id]) qtd[i] = qtd[i] || 1; guarda.poe(qtd); location.href = 'index.html#pedido';
 });
 simula?.();
+
+/* ---------- Botão de compra fixo no celular: some na abertura e no pedido, onde já existe outro ---------- */
+const fixo = $('fixo');
+if (fixo) {
+  const vistos = new Set(), olha = new IntersectionObserver(l => { l.forEach(e => vistos[e.isIntersecting ? 'add' : 'delete'](e.target)); const v = !vistos.size; fixo.classList.toggle('on', v); fixo.inert = !v; document.body.classList.toggle('comfixo', v); });
+  [$('inicio'), $('pedido')].forEach(x => olha.observe(x));
+}
 }

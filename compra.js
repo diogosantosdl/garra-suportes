@@ -9,12 +9,12 @@ const api = async (rota, dados) => {
 };
 let ops = [], vez = 0, ocupado = false;
 const itens = () => window.GARRA.itens().filter(i => i.qtd > 0);
-const produtos = () => itens().reduce((s, i) => s + (PRODUTOS.find(p => p.id === i.id).valor || 0) * i.qtd, 0);
+const conta = () => somaPedido(itens()), produtos = () => conta().total;
 const escolha = () => ops.find(o => String(o.id) === caixa.querySelector('input[name=fr]:checked')?.value);
 const diz = (t, erro) => { $('cerro').textContent = t; $('cerro').classList.toggle('ruim', !!erro); };
 const soma = () => {
-  const o = escolha(), p = produtos();
-  $('sprod').textContent = R$(p); $('sfrete').textContent = o ? R$(o.valor) : 'informe o CEP'; $('stot').textContent = R$(p + (o?.valor || 0));
+  const o = escolha(), { total: p, desconto } = conta();
+  $('sprod').textContent = R$(p + desconto); $('lkit').hidden = !desconto; $('skit').textContent = '− ' + R$(desconto); $('sfrete').textContent = o ? R$(o.valor) : 'informe o CEP'; $('stot').textContent = R$(p + (o?.valor || 0));
   $('cend').hidden = !o;
 };
 const zera = () => { ops = []; vez++; $('cops').replaceChildren(); soma(); };
@@ -25,7 +25,7 @@ const calcula = async () => {
   $('ccalc').disabled = true; diz('Calculando o frete…');
   try {
     const d = await api('frete', { cep, itens: itens() }); if (n !== vez) return;
-    ops = d.opcoes;
+    ops = d.opcoes; lembra(cep);
     $('cops').replaceChildren(...ops.map((o, i) => {
       const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span'), b = document.createElement('b');
       r.type = 'radio'; r.name = 'fr'; r.value = o.id; r.id = 'fr' + i; r.checked = !i;
@@ -50,16 +50,42 @@ const paga = async () => {
   } catch (e) { diz(e.message, true); if (e.status === 409) { zera(); } }
   ocupado = false; $('cpaga').disabled = false;
 };
-const mascara = () => { const n = $('ccep').value.replace(/\D/g, '').slice(0, 8); $('ccep').value = n.length > 5 ? n.slice(0, 5) + '-' + n.slice(5) : n; if (ops.length) zera(); if (n.length === 8) calcula(); };
+const arruma = c => { const n = c.value.replace(/\D/g, '').slice(0, 8); c.value = n.length > 5 ? n.slice(0, 5) + '-' + n.slice(5) : n; return n; };
+// o CEP digitado uma vez vale para o site todo, enquanto a aba estiver aberta
+const lembra = cep => { try { sessionStorage.setItem('garra-cep', cep); } catch { } }, lembrado = () => { try { return sessionStorage.getItem('garra-cep') || ''; } catch { return ''; } };
+// frete logo abaixo do preço, na página do modelo: conta para uma unidade
+const rapido = () => {
+  const f = $('frete'), c = $('fcep'), r = $('fres'), p = PRODUTOS.find(x => x.id === document.body.dataset.modelo); let n = 0, ultimo = '';
+  if (!f || !p) return;
+  const mede = () => dispatchEvent(new Event('resize')); // o rasgo da garra começa depois do texto
+  const ve = async () => {
+    const cep = arruma(c), vez = ++n; r.classList.remove('ruim');
+    if (cep.length !== 8) { r.textContent = 'Confira o CEP: são 8 números.'; r.classList.add('ruim'); return mede(); }
+    if (cep === ultimo) return; ultimo = cep; r.textContent = 'Calculando…'; mede();
+    try {
+      const d = await api('frete', { cep, itens: [{ id: p.id, qtd: 1 }] }); if (vez !== n) return;
+      const o = d.opcoes[0], b = document.createElement('b'); b.textContent = `Total ${R$(p.valor + o.valor)}`;
+      r.replaceChildren(`Frete ${R$(o.valor)}${d.endereco?.cidade ? ` para ${d.endereco.cidade}` : ''}, até ${o.dias} ${o.dias === 1 ? 'dia útil' : 'dias úteis'} após a postagem. `, b); lembra(cep);
+      if (!$('ccep').value) $('ccep').value = c.value;
+    } catch (e) { if (vez !== n) return; ultimo = ''; r.textContent = e.message; r.classList.add('ruim'); }
+    mede();
+  };
+  c.oninput = () => { if (arruma(c).length === 8) ve(); }; f.onsubmit = e => { e.preventDefault(); ve(); };
+  f.hidden = false; mede(); if (lembrado()) { c.value = lembrado(); ve(); }
+};
+const mascara = () => { const n = arruma($('ccep')); if (ops.length) zera(); if (n.length === 8) calcula(); };
 const liga = d => {
   caixa.hidden = false; painel.hidden = true; $('campocidade').hidden = true;
   $('cvend').textContent = 'Vendido por ' + d.vendedor; $('rodvend').textContent = d.vendedor;
-  
+  rapido();
   $('ccep').oninput = mascara; $('ccalc').onclick = calcula; $('cpaga').onclick = paga; $('cops').onchange = soma;
   $('cmail').onclick = () => { caixa.hidden = true; painel.hidden = false; $('campocidade').hidden = false; $('volta').hidden = false; };
   $('volta').onclick = () => { painel.hidden = true; caixa.hidden = false; $('campocidade').hidden = true; };
   addEventListener('garra:itens', () => { if (ops.length) { zera(); if ($('ccep').value.length === 9 && itens().length) calcula(); } soma(); });
   addEventListener('pageshow', e => { if (e.persisted) { ocupado = false; $('cpaga').disabled = false; diz(''); } });
+  if (lembrado() && !$('ccep').value) { $('ccep').value = lembrado(); arruma($('ccep')); }
+  // com o CEP já conhecido, o frete do pedido é calculado quando a pessoa chega nele
+  const chegou = new IntersectionObserver(([e]) => { if (e.isIntersecting && !ops.length && $('ccep').value.length === 9 && itens().length) calcula(); }); chegou.observe(caixa);
   soma();
 };
 if (/^https?:$/.test(location.protocol) && !/claude|github\.io$/.test(location.hostname)) api('loja').then(d => d.ativa && liga(d)).catch(() => {});

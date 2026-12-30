@@ -7,8 +7,8 @@
 // e recolhe o e-mail de quem quer ser avisado.
 // Dúvidas que se repetem em alguns modelos. Use só nos que combinam: o próximo pode ter outra base ou outro material.
 const MADEIRA = ['A madeira tem proteção?', 'Tem. Ela recebe um selante, que fecha os poros da madeira e ajuda a evitar que ela se degrade com o tempo.'];
-const FURAR = ['Precisa furar a parede?', 'Precisa. A base é parafusada. Use bucha e parafuso próprios para o seu tipo de parede e confira se não passa cano ou fio no local.'];
-const DRYWALL = ['Posso instalar em drywall?', 'Só com a fixação certa: direto no montante metálico, em um reforço de madeira por dentro ou com bucha própria para carga. Na dúvida, chame um instalador.'];
+const FURAR = ['Precisa furar a parede?', 'Precisa. A base é parafusada, e os parafusos e as buchas vão na caixa. Antes de furar, confira se eles servem para o seu tipo de parede e se não passa cano ou fio no local.'];
+const DRYWALL = ['Posso instalar em drywall?', 'Só com a fixação certa: direto no montante metálico, em um reforço de madeira por dentro ou com bucha própria para drywall com carga. Na dúvida, chame um instalador.'];
 
 const PRODUTOS = [
   {
@@ -58,6 +58,7 @@ const PRODUTOS = [
     simulador: 'bike',                      // "quantas cabem": bike ou roupas
     duvidas: [
       ['O dobrável serve em qualquer bike?', 'Ele segura a bicicleta pelo tubo de cima do quadro. Se a sua tem quadro rebaixado, sem esse tubo, ou um tubo muito inclinado, mande uma foto junto com o pedido.'],
+      ['O que vem na caixa?', 'O par de suportes já montado, mais os parafusos e as buchas para fixar na parede.'],
       ['Quanto peso ele aguenta?', 'O par aguenta até 15 kg. Pese a bike do jeito que vai pendurar, com bagageiro, cadeirinha e acessórios. Bikes elétricas costumam passar desse limite: não pendure a sua sem conferir o peso.'],
       ['Em que altura coloco?', 'Na altura em que você levanta a bike sem esforço. Marque primeiro um braço, apoie a bike, nivele e só então marque o segundo.'],
       MADEIRA, FURAR, DRYWALL
@@ -110,6 +111,7 @@ const PRODUTOS = [
     simulador: 'roupas', sulcos: 6, furos: 4,
     duvidas: [
       ['Qual cabide serve?', 'Os de plástico encaixam nos sulcos. Os de arame servem nos sulcos e nos furos. Dá para misturar os dois no mesmo braço.'],
+      ['O que vem na caixa?', 'Um suporte já montado, mais os parafusos e as buchas para fixar na parede.'],
       ['Quantos cabides cabem?', 'São 6 sulcos e 4 furos em cada braço: até 6 cabides de plástico, ou até 10 se você usar os de arame também. Casacos grossos ocupam mais espaço.'],
       ['Quanto peso ele aguenta?', 'Ele foi feito para roupas em cabides. Não use para pendurar bicicleta, mochila cheia ou outros objetos pesados, nem se apoie no braço. Se quiser pendurar muitas peças pesadas, como casacos, fale com a gente antes.'],
       ['Em que altura coloco?', 'Alto o bastante para a peça mais comprida não encostar no chão. Pendure a maior que você tem em um cabide, segure na parede e marque a altura do gancho.'],
@@ -122,8 +124,28 @@ const PRODUTOS = [
 const DUVIDAS = [
   ['Como funciona o frete?', 'O valor depende da sua região. Você fica sabendo do frete e do prazo antes de pagar.'],
   ['E se eu me arrepender da compra?', 'Você pode desistir em até 7 dias depois de receber, sem explicar o motivo, e recebe de volta o que pagou, frete incluído. Basta escrever para suportesgarra@gmail.com.'],
+  ['Tem desconto para levar mais de um modelo?', 'Tem o kit bike + roupas, por R$ 174,90. É só colocar um de cada no pedido que o desconto entra sozinho.'],
   ['Posso levar modelos diferentes no mesmo pedido?', 'Pode. Escolha a quantidade de cada um no pedido e o frete é calculado para o pacote todo.']
 ];
+
+// ===== KITS =====
+// O desconto entra sozinho quando o pedido tem todos os modelos do kit, e o servidor cobra o mesmo valor.
+// Se mudar o preço aqui, mude também na dúvida sobre desconto, logo acima.
+const KITS = [
+  {
+    id: 'kit-bike-roupas',
+    nome: 'Kit bike + roupas',
+    texto: 'O par para pendurar a bike e o braço para as roupas do pedal. Um pedido só, um frete só.',
+    itens: ['dobravel-bike', 'dobravel-roupas'],
+    preco: 'R$ 174,90', valor: 174.90,
+    fotos: [['bike.jpg', 'Bicicleta preta pendurada nos dois braços do suporte Garra', '45% 50%'], ['roupas-sala.jpg', 'Suporte para roupas com duas camisas de ciclismo', '50% 14%']]
+  }
+];
+
+// ===== GARRA NA SUA PAREDE =====
+// Fotos de clientes de verdade, sempre com autorização de quem mandou. Enquanto estiver vazio, a página convida a mandar a primeira.
+// Ex.: { foto: 'cliente-ana.jpg', alt: 'Bike pendurada na sala da Ana', nome: 'Ana, São Paulo' }
+const CLIENTES = [];
 
 // Cartão "vem mais por aí" no fim da vitrine. Troque para false quando não quiser mais.
 const MOSTRAR_EM_BREVE = true;
@@ -132,11 +154,23 @@ const MOSTRAR_EM_BREVE = true;
 // Vazio: os botões mandam por e-mail. Com número: o WhatsApp vira o botão principal.
 const WHATSAPP = '';
 const EMAIL_LOJA = 'suportesgarra@gmail.com';
+const INSTAGRAM = 'garra_suportes'; // sem o @. Vazio: o Instagram some do site
 
 // De onde os pedidos saem, para calcular o frete
 const CEP_ORIGEM = '03257180';
 
 const aVenda = p => p.valor > 0 && !!p.caixa;
 
+// Soma o pedido já com os kits. Recebe [{ id, qtd }] e devolve as linhas cobradas, o total e o desconto.
+const somaPedido = lista => {
+  const c = v => Math.round(v * 100) / 100, q = {}, linhas = []; let cheio = 0;
+  for (const { id, qtd } of lista) q[id] = (q[id] || 0) + qtd;
+  for (const p of PRODUTOS) cheio += (q[p.id] || 0) * (p.valor || 0);
+  for (const k of KITS) { const n = Math.min(...k.itens.map(i => q[i] || 0)); if (n > 0) { linhas.push({ id: k.id, nome: k.nome, valor: k.valor, qtd: n, kit: true }); for (const i of k.itens) q[i] -= n; } }
+  for (const p of PRODUTOS) if (q[p.id] > 0) linhas.push({ id: p.id, nome: p.nome, valor: p.valor, qtd: q[p.id] });
+  const total = c(linhas.reduce((s, l) => s + l.valor * l.qtd, 0));
+  return { linhas, total, desconto: c(cheio - total) };
+};
+
 // usado pelo servidor da loja e pelo gera.mjs
-if (typeof module !== 'undefined') module.exports = { PRODUTOS, DUVIDAS, MOSTRAR_EM_BREVE, WHATSAPP, EMAIL_LOJA, CEP_ORIGEM, aVenda };
+if (typeof module !== 'undefined') module.exports = { PRODUTOS, KITS, CLIENTES, INSTAGRAM, somaPedido, DUVIDAS, MOSTRAR_EM_BREVE, WHATSAPP, EMAIL_LOJA, CEP_ORIGEM, aVenda };
