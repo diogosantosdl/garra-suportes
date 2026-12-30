@@ -88,7 +88,7 @@ const pagar = async req => {
   if (!op || cent(produtos + op.valor) !== cent(Number(b.total))) throw new Aviso('O valor do frete mudou. Calcule de novo para continuar.', 409);
   const total = cent(produtos + op.valor);
   const ref = 'GARRA-' + Date.now().toString(36).toUpperCase() + randomInt(1296).toString(36).toUpperCase().padStart(2, '0');
-  const site = (env('URL') || new URL(req.url).origin).replace(/\/$/, '');
+  const site = new URL(req.url).origin;
   const [nome, ...sobre] = cli.nome.split(' ');
   const volta = v => `${site}/obrigado.html?situacao=${v}&pedido=${ref}`;
   // O endereço fica guardado aqui até o pagamento cair. O Mercado Pago só devolve o número do pedido.
@@ -142,7 +142,7 @@ const aviso = async req => {
   if (!modified) return json({ ok: true });
   try {
     const p = await loja().get(`pedido-${ref}`, { type: 'json' }) || {};
-    const site = (env('URL') || u.origin).replace(/\/$/, '');
+    const site = u.origin;
     const f = await busca(`${site}/__forms.html`, {
       method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
