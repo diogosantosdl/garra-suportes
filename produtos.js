@@ -29,7 +29,7 @@ const PRODUTOS = [
       titulo: 'Dia de descanso, a bike vira quadro.',
       texto: 'Dois braços dobráveis de madeira, aço e couro. Abrem, travam, seguram a bicicleta pelo quadro e voltam para rente da parede.',
       foto: 'bike.jpg', alta: 'bike-alta.jpg', // alta: a versão em pé, para celular. Deixe parede clara e vazia no alto, a frase vai ali
-      alt: 'Bicicleta de estrada pendurada na parede de uma sala pelos dois braços de madeira do suporte Garra'
+      alt: 'Bicicleta de estrada preta com detalhes amarelos pendurada na parede de uma sala pelos dois braços de madeira do suporte Garra'
     },
     cena: 'bike',                           // o modelo em 3D (suporte3d.js)
     passos: [
