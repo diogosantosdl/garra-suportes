@@ -29,13 +29,13 @@ const carrinho = lista => {
   const itens = new Map();
   for (const { id, qtd } of lista) {
     const p = PRODUTOS.find(x => x.id === id), q = Number(qtd);
-    if (!p || !(p.valor > 0) || !p.caixa) throw new Aviso('Esse suporte ainda não está à venda pelo site.');
+    if (!p || !(p.valor > 0) || !p.caixa) throw new Aviso('Esse produto ainda não está à venda pelo site.');
     if (!Number.isInteger(q) || q < 1) throw new Aviso('Quantidade inválida.');
     itens.set(id, { p, q: (itens.get(id)?.q || 0) + q });
   }
   const r = [...itens.values()], n = r.reduce((s, i) => s + i.q, 0);
   if (!n) throw new Aviso('Escolha pelo menos um suporte.');
-  if (n > MAX_ITENS) throw new Aviso(`Pelo site vendemos até ${MAX_ITENS} suportes por pedido. Para mais, fale com a gente por e-mail.`);
+  if (n > MAX_ITENS) throw new Aviso(`Pelo site vendemos até ${MAX_ITENS} itens por pedido. Para mais, fale com a gente por e-mail.`);
   return r;
 };
 const cpfOk = v => {
