@@ -45,14 +45,14 @@ const PRODUTOS = [
       titulo: 'Madeira para a sala, aço para o peso, couro para o quadro',
       texto: 'A madeira recebe um selante que ajuda a protegê-la da umidade e do desgaste do tempo.',
         fotos: [
-        ['bike-couro.jpg', 'Quadro preto de bicicleta apoiado na proteção de couro costurada, na ponta do braço de madeira', 'Couro onde a bike encosta', 'A proteção de couro costurado envolve a madeira. O quadro descansa nela, longe da madeira e do metal. Duas de reserva vão na caixa.', '50% 55%'],
+        ['bike-couro.jpg', 'Quadro preto de bicicleta apoiado na proteção de couro, na ponta do braço de madeira', 'Couro onde a bike encosta', 'A proteção de couro colado envolve a madeira. O quadro descansa nela, longe da madeira e do metal. Duas de reserva vão na caixa.', '50% 55%'],
         ['bike-base.jpg', 'Base de aço em U presa na parede, com o manípulo recartilhado e o parafuso do eixo em cima', 'Base de aço em U', 'Abraça a ponta do braço por cima e por baixo. Um parafuso é o eixo, o outro é a trava.'],
         ['bike-fechado.jpg', 'Bicicleta preta no chão, com os dois braços do suporte recolhidos na parede acima dela', 'Saiu para pedalar, ele se recolhe', 'Os braços giram para o lado e ficam rente à parede. Cada um é fixado na altura que você quiser: se o tubo de cima do seu quadro é inclinado, um sobe, o outro desce e a bike fica reta.', '50% 60%', 1.12]
       ]
     },
     video: {
       titulo: 'A peça de verdade, abrindo e travando na mão',
-      texto: 'O vídeo mostra uma peça com a proteção de couro anterior. A de agora é a das fotos, costurada. O giro e a trava são os mesmos.',
+      texto: 'O vídeo mostra uma peça com a proteção de couro anterior. A de agora é a das fotos. O giro e a trava são os mesmos.',
       arquivo: 'video.mp4', capa: 'video.jpg', segundos: 22.7,
       momentos: [[0, 'Solta o manípulo'], [2.4, 'O braço gira e encosta na parede'], [6, 'Aberto, o manípulo desce e trava'], [20.3, 'Solta de novo e recolhe']]
     },
@@ -128,7 +128,7 @@ const PRODUTOS = [
     acessorio: true,                        // não é suporte: página sem 3D
     nome: 'Kit com 4 proteções de couro',
     curto: 'Proteções de couro',
-    resumo: 'Quatro proteções de couro costurado para o suporte dobrável de bike da Garra. Troque quando gastarem.',
+    resumo: 'Quatro proteções de couro para o suporte dobrável de bike da Garra. Troque quando gastarem.',
     foto: ['couros.jpg', 'Quatro proteções de couro marrom sobre uma base redonda de madeira com a garra gravada', '50% 45%'],
     preco: 'R$ 49,90',
     valor: 49.90,
@@ -138,7 +138,7 @@ const PRODUTOS = [
     vai: 'Vão 4 proteções na embalagem.',
     abertura: {
       titulo: 'Couro novo, quadro sempre protegido.',
-      texto: 'Quatro proteções de couro costurado para os braços do suporte de bike. É nelas que o quadro descansa.',
+      texto: 'Quatro proteções de couro para os braços do suporte de bike. É nelas que o quadro descansa.',
       foto: 'couros-capa.jpg', alta: 'couros-capa-alta.jpg', escura: true,
       alt: 'Quatro proteções de couro marrom sobre uma base redonda de madeira com a garra gravada'
     },
@@ -147,13 +147,14 @@ const PRODUTOS = [
       texto: 'O suporte de bike já vai com as dele e mais 2 de reserva. Este kit é para quem quer ter outras 4 guardadas.',
       fotos: [
         ['bike-couro.jpg', 'Quadro preto de bicicleta apoiado na proteção de couro, na ponta do braço de madeira', 'Protege onde encosta', 'O tubo de cima da bike descansa no couro, longe da madeira e do metal.', '50% 55%'],
-        ['couros.jpg', 'Quatro proteções de couro marrom', 'Couro costurado', 'A costura acompanha a borda da proteção.', '50% 60%'],
+        ['couros.jpg', 'Quatro proteções de couro marrom', 'Colado, sem costura', 'Nenhuma linha para desfiar.', '50% 60%'],
         ['bike-par.jpg', 'Par de braços do suporte de bike recolhidos, cada um com uma proteção de couro', 'Uma em cada braço', 'O par usa duas por vez. Com quatro, dá para trocar o par inteiro duas vezes.']
       ]
     },
     duvidas: [
       ['Serve em outro suporte?', 'Não. Elas são feitas para o suporte dobrável de bike da Garra.'],
       ['Quem compra o suporte precisa deste kit?', 'Não. O suporte já vai com as proteções montadas e mais 2 de reserva na caixa.'],
+      ['O couro é costurado?', 'Não, é colado. Não tem linha para desfiar.'],
       ['Quantas vêm?', 'Quatro. Cada braço usa uma, então dá para trocar as duas do par duas vezes.']
     ]
   }

@@ -52,7 +52,7 @@ const monta = () => {
     preto: M({ color: '#141414', metalness: .5, roughness: .5 }), zinco: M({ color: '#c9c6c0', metalness: 1, roughness: .28 }),
     garra: M({ map: garraT, transparent: true, roughness: .8, envMapIntensity: .4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
     sulco: M({ map: veio, color: '#a06f3c', roughness: .7, envMapIntensity: .3 }), fundo: M({ color: '#1d0f07', roughness: 1 }), borda: M({ color: '#a9743f', roughness: .7 }), plast: M({ color: '#141414', roughness: .45, metalness: .1 }), arame: M({ color: '#8f8c88', metalness: .95, roughness: .3 }), ziper: M({ color: '#17181a', roughness: .5, metalness: .3 }),
-    pau: M({ map: veio, color: '#e6cdb0', roughness: .55, envMapIntensity: .6 }), linha: M({ color: '#c48a5a', roughness: .8 }), couro: M({ color: '#4c2214', roughness: .55, bumpMap: pele, bumpScale: .05, envMapIntensity: .7 }),
+    pau: M({ map: veio, color: '#e6cdb0', roughness: .55, envMapIntensity: .6 }), couro: M({ color: '#4c2214', roughness: .55, bumpMap: pele, bumpScale: .05, envMapIntensity: .7 }),
     quadro: new T.MeshPhysicalMaterial(linear({ color: '#ffa900', roughness: .34, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .7 })),
     carb: M({ color: '#101010', roughness: .38, metalness: .2 }), pneu: M({ color: '#161616', roughness: .9 }), raio: M({ color: '#2a2a2a', metalness: .7, roughness: .4 })
   };
@@ -118,8 +118,7 @@ const monta = () => {
   const noTubo = x => 49 + (x + 14) / 51 * 7, X1 = -9, X2 = 33, CY = -30;
   const sup = [X1, X2].map(x => suporte(x, CY + noTubo(x) - 3.4, (eixo, br) => {
     eixo(cil(1.84, 1.84, 33.6, mat.pau, 56), 20.7); // 36 cm da base (z = 1.9) até a ponta
-    { const co = 32.6, l = 2.1, p = [[1.8, -l], [1.97, -l], [2.03, -l + .1], [2.03, l - .1], [1.97, l], [1.8, l]], t = new T.Mesh(new T.LatheGeometry(p.map(q => new T.Vector2(...q)), 72), mat.couro); eixo(t, co); // proteção costurada em volta da madeira
-      for (const s of [1, -1]) for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, d = new T.Mesh(new T.BoxGeometry(.17, .035, .05), mat.linha); d.position.set(Math.cos(a) * 2.035, Math.sin(a) * 2.035, co + s * (l - .3)); d.rotation.z = a + Math.PI / 2; br.add(d); } }
+    { const co = 32.6, l = 2.1, p = [[1.8, -l], [1.97, -l], [2.03, -l + .1], [2.03, l - .1], [1.97, l], [1.8, l]], t = new T.Mesh(new T.LatheGeometry(p.map(q => new T.Vector2(...q)), 72), mat.couro); eixo(t, co); } // proteção em volta da madeira
     const pta = new T.Mesh(new T.SphereGeometry(1.84, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat.pau); pta.scale.y = .22; eixo(pta, 37.5);
     eixo(marca(), 18); // a garra fica no lado que aparece com o braço recolhido
   }));
