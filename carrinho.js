@@ -54,11 +54,11 @@ const fecha = foco => { if (!mini.classList.contains('on')) return; mini.classLi
 const foto = p => `<span class="ft"><img src="${p.foto[0]}" alt=""${p.foto[2] ? ` style="object-position:${p.foto[2]}"` : ''}></span>`;
 const abre = (linhas, cheio) => {
   const n = CARRINHO.n(), d = CARRINHO.conta().desconto, quase = kitQuase(), outros = PRODUTOS.filter(p => aVenda(p) && !CARRINHO.tem(p.id)).slice(0, 2);
-  mini.innerHTML = `<div class="mt"><p class="mok${cheio ? ' ruim' : ''}">${cheio ? `Cada pedido leva até ${CARRINHO.MAX} suportes` : 'Adicionado ao carrinho'}</p><button type="button" class="mx" aria-label="Fechar"></button></div>
+  mini.innerHTML = `<div class="mt"><p class="mok${cheio ? ' ruim' : ''}">${cheio ? `Cada pedido leva até ${CARRINHO.MAX} itens` : 'Adicionado ao carrinho'}</p><button type="button" class="mx" aria-label="Fechar"></button></div>
     <ul>${linhas.map(l => `<li>${l.fotos.map(foto).join('')}<div><b>${ESC(l.nome)}</b><small>${ESC(l.sub)}</small><strong>${ESC(l.preco)}</strong></div></li>`).join('')}</ul>
     ${d ? `<p class="mk">Preço de kit aplicado. Você economiza ${REAIS(d)}.</p>` : ''}
     <a class="bt pt" href="carrinho.html">Ver carrinho (${n})</a><button type="button" class="lk2" data-fecha>Continuar comprando</button>
-    ${outros.length ? `<div class="mo"><h3>${quase ? 'Complete o kit' : 'Aproveite também'}</h3>${outros.map(p => `<div class="mp">${foto(p)}<div><b>${ESC(p.nome)}</b><small>${quase?.falta === p ? `Os dois juntos saem por ${ESC(quase.k.preco)}` : ESC(p.preco)}</small></div><button type="button" class="vaz" data-pede="${p.id}">Adicionar</button></div>`).join('')}</div>` : ''}`;
+    ${outros.length ? `<div class="mo"><h3>${quase && outros.length === 1 ? 'Complete o kit' : 'Aproveite também'}</h3>${outros.map(p => `<div class="mp">${foto(p)}<div><b>${ESC(p.nome)}</b><small>${quase?.falta === p ? `No kit, os dois saem por ${ESC(quase.k.preco)}` : ESC(p.preco)}</small></div><button type="button" class="vaz" data-pede="${p.id}">Adicionar</button></div>`).join('')}</div>` : ''}`;
   mini.inert = false; mini.classList.add('on'); mini.querySelector('.bt').focus({ preventScroll: true });
 };
 const linhaDe = p => ({ fotos: [p], nome: p.nome, sub: `Quantidade: ${CARRINHO.tem(p.id)}`, preco: p.preco });

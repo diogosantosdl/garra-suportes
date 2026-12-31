@@ -52,7 +52,7 @@ const monta = () => {
     preto: M({ color: '#141414', metalness: .5, roughness: .5 }), zinco: M({ color: '#c9c6c0', metalness: 1, roughness: .28 }),
     garra: M({ map: garraT, transparent: true, roughness: .8, envMapIntensity: .4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
     sulco: M({ map: veio, color: '#a06f3c', roughness: .7, envMapIntensity: .3 }), fundo: M({ color: '#1d0f07', roughness: 1 }), borda: M({ color: '#a9743f', roughness: .7 }), plast: M({ color: '#141414', roughness: .45, metalness: .1 }), arame: M({ color: '#8f8c88', metalness: .95, roughness: .3 }), ziper: M({ color: '#17181a', roughness: .5, metalness: .3 }),
-    pau: M({ map: veio, color: '#e6cdb0', roughness: .55, envMapIntensity: .6 }), couro: M({ color: '#5e2a1d', roughness: .55, bumpMap: pele, bumpScale: .05, envMapIntensity: .7 }),
+    pau: M({ map: veio, color: '#e6cdb0', roughness: .55, envMapIntensity: .6 }), linha: M({ color: '#c48a5a', roughness: .8 }), couro: M({ color: '#4c2214', roughness: .55, bumpMap: pele, bumpScale: .05, envMapIntensity: .7 }),
     quadro: new T.MeshPhysicalMaterial(linear({ color: '#ffa900', roughness: .34, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .7 })),
     carb: M({ color: '#101010', roughness: .38, metalness: .2 }), pneu: M({ color: '#161616', roughness: .9 }), raio: M({ color: '#2a2a2a', metalness: .7, roughness: .4 })
   };
@@ -65,7 +65,7 @@ const monta = () => {
 
   const mix = (a, b, t) => a + (b - a) * t, su = t => t * t * (3 - 2 * t);
   /* suporte */
-  const marca = () => new T.Mesh(new T.CylinderGeometry(1.848, 1.848, 5, 48, 1, true, Math.PI / 2 - 1.5, 3), mat.garra);
+  const marca = (k = 1) => new T.Mesh(new T.CylinderGeometry(1.848, 1.848, 5 * k, 48, 1, true, Math.PI / 2 - 1.5 * k, 3 * k), mat.garra);
   const suporte = (x, y, madeira) => { // madeira(eixo, grupo do braço): o que muda de um modelo para outro
     const g = new T.Group(); g.position.set(x, y, 0);
     const L = 6.2, H = 5.4, P = 8, e = .36;
@@ -115,11 +115,13 @@ const monta = () => {
     add(tubo([-41, 5, 6.6], [-39, -5, 5], 1.3, .8, K), curva([[-39, -4, 4], [-36, -6.5, 4], [-37.5, -9, 4], [-40, -7.5, 4], [-39, -4, 4]], .7, K));
     sombra(bike); S.add(bike);
   }
-  const noTubo = x => 49 + (x + 14) / 51 * 7, X1 = -7, X2 = 30, CY = -30;
+  const noTubo = x => 49 + (x + 14) / 51 * 7, X1 = -9, X2 = 33, CY = -30;
   const sup = [X1, X2].map(x => suporte(x, CY + noTubo(x) - 3.4, (eixo, br) => {
-    eixo(cil(1.84, 1.84, 21, mat.pau, 56), 14.4); eixo(cil(1.7, 1.7, 6.6, mat.couro, 56), 28); eixo(cil(1.84, 1.84, 1.7, mat.pau, 56), 32);
-    const pta = new T.Mesh(new T.SphereGeometry(1.84, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat.pau); pta.scale.y = .16; eixo(pta, 32.85);
-    eixo(marca(), 15.5); // a garra fica no lado que aparece com o braço recolhido
+    eixo(cil(1.84, 1.84, 33.6, mat.pau, 56), 20.7); // 36 cm da base (z = 1.9) até a ponta
+    { const co = 32.6, l = 2.1, p = [[1.8, -l], [1.97, -l], [2.03, -l + .1], [2.03, l - .1], [1.97, l], [1.8, l]], t = new T.Mesh(new T.LatheGeometry(p.map(q => new T.Vector2(...q)), 72), mat.couro); eixo(t, co); // proteção costurada em volta da madeira
+      for (const s of [1, -1]) for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, d = new T.Mesh(new T.BoxGeometry(.17, .035, .05), mat.linha); d.position.set(Math.cos(a) * 2.035, Math.sin(a) * 2.035, co + s * (l - .3)); d.rotation.z = a + Math.PI / 2; br.add(d); } }
+    const pta = new T.Mesh(new T.SphereGeometry(1.84, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat.pau); pta.scale.y = .22; eixo(pta, 37.5);
+    eixo(marca(), 18); // a garra fica no lado que aparece com o braço recolhido
   }));
   const y1 = CY + noTubo(X1) - 3.4, y2 = CY + noTubo(X2) - 3.4;
   const Q = [ // olho, alvo, braço aberto, manípulo solto, bike
@@ -131,13 +133,13 @@ const monta = () => {
   ];
     return { Q, sup, fecha: -1, carga(e, pl) {
       const ch = 1 - su(Math.min(1, e / .8)), ab = 1 - su(Math.max(0, (e - .72) / .28));
-      bike.visible = e > .004; bike.position.set(ch * 260, CY + ab * 7, 30.4 + ch * 14 + ab * 4); rodas.forEach(r => r.rotation.z = -ch * 7);
+      bike.visible = e > .004; bike.position.set(ch * 260, CY + ab * 7, 38.7 + ch * 14 + ab * 4); rodas.forEach(r => r.rotation.z = -ch * 7);
     } };
   };
 
-  /* roupas: um braço com sulcos e furos, aberto para a direita */
+  /* roupas: um braço com sulcos, aberto para a direita. 22 cm da base (z = 1.9) até a ponta */
   CENAS.roupas = () => {
-    const Y = 34, SULCOS = [7.4, 11.2, 15, 18.8, 22.6, 26.4], FUROS = [9.3, 13.1, 20.7, 24.5], R0 = 1.84, RS = 1.5, FIM = 32.4;
+    const Y = 34, SULCOS = [6, 8.5, 11, 13.5, 16, 18.5, 21], R0 = 1.84, RS = 1.5, FIM = 23.9;
     const sup = [suporte(0, Y, (eixo, br) => {
       const p = [[0, 3.9], [R0, 3.9]]; for (const s of SULCOS) p.push([R0, s - .42], [R0 - .07, s - .36], [RS, s - .2], [RS, s + .2], [R0 - .07, s + .36], [R0, s + .42]);
       p.push([R0, FIM - .7], [R0 - .08, FIM - .4], [R0 - .3, FIM - .12], [R0 - .62, FIM], [0, FIM]);
@@ -146,15 +148,13 @@ const monta = () => {
       { const N = n.attributes.normal, P = n.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z); if (r > R0 - .001 && Math.abs(N.getY(i)) < .2) N.setXYZ(i, x / r, 0, z / r); else if (r > .01) { const h = Math.hypot(N.getX(i), N.getZ(i)); N.setXYZ(i, x / r * h, N.getY(i), z / r * h); } } }
       eixo(new T.Mesh(n, mat.pau), 0);
       for (const s of SULCOS) eixo(cil(RS + .012, RS + .012, .46, mat.sulco, 56), s);
-      for (const z of FUROS) { const f = cil(.36, .36, .02, mat.fundo, 28); f.position.set(0, R0 - .004, z); br.add(f); const b = new T.Mesh(new T.TorusGeometry(.35, .035, 8, 28), mat.borda); b.rotation.x = Math.PI / 2; b.position.set(0, R0 - .025, z); br.add(b); }
-      const gr = new T.Group(), mk = marca(); mk.rotation.x = Math.PI / 2; mk.scale.set(1, .74, 1); gr.add(mk); gr.rotation.y = Math.PI; gr.position.z = 16.9; br.add(gr);
+      const gr = new T.Group(), mk = marca(.42); mk.rotation.x = Math.PI / 2; gr.add(mk); gr.rotation.y = Math.PI; gr.position.z = 12.25; br.add(gr);
     })];
     const eixoZ = 6.1, roupas = [];
-    // cabide: gancho por cima do braço (sulco) ou com a ponta dentro do furo, haste e ombros
+    // cabide de plástico ou de arame: gancho por cima do braço, no sulco, haste e ombros
     const cabide = arame => {
       const c = new T.Group(), M1 = arame ? mat.arame : mat.plast, r = arame ? .13 : .3, k = RS + r, topo = -6.2;
-      const g = arame ? [[0, topo, 0], [0, -4.4, 0], [.35, -3.5, 0], [1.6, -2.4, 0], [2.35, -.6, 0], [2.2, 1.3, 0], [1.2, 2.55, 0], [.35, 2.6, 0], [.02, 2, 0], [0, 1, 0]]
-        : [[0, topo, 0], [0, -4.2, 0], [.25, -3.3, 0], [k * .92, -1.7, 0], [k + .05, 0, 0], [k * .72, k * .72, 0], [0, k, 0], [-k * .72, k * .72, 0], [-k - .05, .1, 0], [-k * .86, -.9, 0]];
+      const g = [[0, topo, 0], [0, -4.2, 0], [.25, -3.3, 0], [k * .92, -1.7, 0], [k + .05, 0, 0], [k * .72, k * .72, 0], [0, k, 0], [-k * .72, k * .72, 0], [-k - .05, .1, 0], [-k * .86, -.9, 0]];
       c.add(curva(g, r, M1)); const o = arame ? .16 : .5;
       for (const s of [1, -1]) c.add(curva([[0, topo, 0], [s * 2.6, topo - 1.1, 0], [s * 9, topo - 4.9, 0], [s * 16.5, topo - 8.8, 0], [s * 17.6, topo - 10, 0]], o, M1));
       c.add(tubo([-17.6, topo - 10, 0], [17.6, topo - 10, 0], o * .8, o * .8, M1)); return c;
@@ -185,21 +185,21 @@ g.add(tubo([0, -4.5, 1.8], [0, -10, fr(-10) - .12], .36, .4, mat.ziper)); const 
       return g;
     };
     const trama = tex(128, 128, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 4) { g.fillStyle = `rgba(255,255,255,${.12 + rnd() * .2})`; g.fillRect(i, 0, 2, h); g.fillStyle = `rgba(0,0,0,${.12 + rnd() * .2})`; g.fillRect(0, i, w, 2); } }); trama.repeat.set(5, 5);
-    // [lugar no braço, de arame no furo?, cor, cor das faixas, comprimento, em que grupo entra]
-    for (const [z, ar, cor, faixa, H, q] of [[26.4, 0, '#e8641b', '#1b1c1f', 52, 1], [20.7, 1, '#26272b', '#e8641b', 53, 1], [22.6, 0, '#e9e4da', '#1b1c1f', 52, 2], [13.1, 1, '#1593a5', '#f2b705', 53, 2], [9.3, 1, '#f2b705', '#1b1c1f', 52, 2]]) {
+    // [sulco, de arame?, cor, cor das faixas, comprimento, em que grupo entra]
+    for (const [z, ar, cor, faixa, H, q] of [[21, 1, '#1d1e21', '#f2b705', 52, 1], [13.5, 1, '#4a484c', '#1b1c1f', 53, 1], [18.5, 0, '#e9e4da', '#1b1c1f', 52, 2], [11, 0, '#f2b705', '#1b1c1f', 53, 2], [6, 1, '#26272b', '#e9e4da', 52, 2]]) {
       const c = cabide(ar); c.add(camisa(cor, faixa, H, z)); sombra(c); c.position.set(0, Y, eixoZ + z); S.add(c); roupas.push({ c, z: eixoZ + z, q, ar });
     }
     const Q = [
-      { o: [-26, 34, 92], a: [13.5, Y - 2, 5], br: 0, mn: 0, bk: 0, r: 26 },
+      { o: [-26, 34, 92], a: [10.5, Y - 2, 5], br: 0, mn: 0, bk: 0, r: 21 },
       { o: [30, Y + 24, 46], a: [6, Y + 1.5, 5], br: 0, mn: 1, bk: 0, r: 13.5 },
-      { o: [-62, Y + 26, 72], a: [0, Y - 2, 18], br: 1, mn: 1, bk: 0, r: 23 },
+      { o: [-62, Y + 26, 68], a: [0, Y - 2, 14], br: 1, mn: 1, bk: 0, r: 20 },
       { o: [-34, Y + 21, 38], a: [-1, Y, 9], br: 1, mn: 0, bk: 0, r: 12.5 },
-      { o: [-30, Y + 24, 56], a: [0, Y - 3.4, 27], br: 1, mn: 0, bk: .5, r: 10.5 },
-      { o: [-112, Y + 12, 118], a: [0, Y - 27.5, 16], br: 1, mn: 0, bk: 1, r: 46 }
+      { o: [-30, Y + 24, 56], a: [0, Y - 3.4, 21], br: 1, mn: 0, bk: .5, r: 13 },
+      { o: [-112, Y + 12, 118], a: [0, Y - 27.5, 13], br: 1, mn: 0, bk: 1, r: 46 }
     ];
     return { Q, sup, fecha: 1, carga(e) { // até a metade entram os dois primeiros; depois, o resto
       roupas.forEach((u, i) => { const v = Math.min(1, Math.max(0, u.q === 1 ? e / .46 - i * .12 : (e - .5) / .46 - (i - 2) * .1)), k = 1 - su(v); u.c.visible = v > .01;
-        u.c.position.set(0, Y + (u.ar ? k * 7 : Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 6), u.z + Math.max(0, k - .12) * 150); u.c.rotation.z = Math.sin(v * 9) * k * .12; u.c.rotation.x = -k * .25; });
+        u.c.position.set(0, Y + Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 6, u.z + Math.max(0, k - .12) * 150); u.c.rotation.z = Math.sin(v * 9) * k * .12; u.c.rotation.x = -k * .25; });
     } };
   };
 

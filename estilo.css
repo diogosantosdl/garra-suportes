@@ -255,3 +255,7 @@ button.fixo{border:0;text-align:left;cursor:pointer}
 body[data-passo] .fixo.off{transform:translateY(90px);visibility:hidden}
 .loja{color-scheme:light}.cps .cp{align-self:end}
 .csenha{position:relative}.csenha input{padding-right:58px}.csenha button{position:absolute;right:2px;top:2px;width:50px;height:48px;border:0;background:none;display:grid;place-items:center;cursor:pointer}.csenha button:hover{background:#f2f2f2}.csenha svg{width:26px;height:26px;fill:none;stroke:#000;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.csenha .ve .risco{display:none}.csenha input::-ms-reveal{display:none}
+/* ===== como é feito ===== */
+.feito2{background:#000;color:#fff;padding:clamp(52px,7vw,100px) var(--gut)}.feito2>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}.feito2 h2{max-width:11em}.feito2 h3{font-size:clamp(21px,1.9vw,26px);color:var(--ouro);margin-bottom:8px}.feito2>div>div{border-top:4px solid var(--ouro);padding-top:18px}
+@media(max-width:900px){.feito2>div{grid-template-columns:repeat(2,minmax(0,1fr))}.feito2 h2{grid-column:1/-1}}@media(max-width:560px){.feito2>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-aspect-ratio:1/1){.foto.esc>h2{color:#fff}}

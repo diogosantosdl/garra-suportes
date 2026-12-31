@@ -98,7 +98,6 @@ if (v) {
 
 /* ---------- Simuladores (medidas em metros) ---------- */
 const BIKES = { Estrada: [1.7, 1.0, .34], MTB: [1.85, 1.08, .37], Urbana: [1.8, 1.05, .35], Infantil: [1.35, .85, .25] };
-const PAREDES = ['Tijolo ou bloco', 'Concreto', 'Drywall', 'Não sei'];
 const opc = (nome, l, s) => l.map((x, i) => `<label><input type="radio" name="${nome}" id="${nome}${i}" value="${x}"${x === s ? ' checked' : ''}><span>${x}</span></label>`).join('');
 const val = n => document.querySelector(`input[name=${n}]:checked`)?.value;
 const m = x => x.toFixed(1).replace('.', ',') + ' m';
@@ -133,27 +132,24 @@ const simulaBike = () => {
 // braço visto de lado, com um cabide em cada lugar ocupado
 const ROUPA = ['#e9dcc6', '#2f4a33', '#1a1a1a', '#ffc400', '#7a3b28', '#c9c4bb', '#5d6b57', '#3b3b3b', '#b98d5e', '#f4f1ea'];
 const simulaRoupas = () => {
-  const n = +$('larg').value, t = val('tipo'), S = +sim.dataset.sulcos, F = +sim.dataset.furos, por = t === 'Plástico' ? S : S + F, tot = n * por;
+  const n = +$('larg').value, S = +sim.dataset.sulcos, tot = n * S;
   $('lo').textContent = n;
   const col = n < 3 ? n : n === 4 ? 2 : 3, lin = Math.ceil(n / col), W = 50, H = 62; let s = `<rect width="${col * W}" height="${lin * H}" fill="#cda883"/><path d="M0 0H${col * 22}L${col * 6} ${lin * H}H0z" fill="#fff" opacity=".12"/><path d="M${col * 30} 0H${col * 41}L${col * 25} ${lin * H}H${col * 14}z" fill="#fff" opacity=".12"/>`;
   for (let i = 0; i < n; i++) {
-    const x = (i % col) * W + 5, y = Math.floor(i / col) * H + 14, passo = 30 / S, lug = [];
-    for (let k = 0; k < S; k++) lug.push([x + 11 + k * passo, 0]);
-    if (por > S) for (let k = 0; k < F; k++) lug.push([x + 11 + (k < F / 2 ? k + .5 : k + S - F - .5) * passo, 1]);
-    lug.sort((a, b) => a[0] - b[0]);
+    const x = (i % col) * W + 5, y = Math.floor(i / col) * H + 14, passo = 30 / S;
     s += `<path d="M${x} ${y - 5}h8v1.1h-6.8v8.8h6.8v1.1h-8z" fill="#222"/><rect x="${x + 2.6}" y="${y - 9}" width="1.2" height="4.4" fill="#111"/><rect x="${x + 1.7}" y="${y - 11}" width="3" height="2.6" fill="#111"/><rect x="${x + 2}" y="${y - 2.9}" width="6" height="6.8" fill="#9a938a"/><path d="M${x + 8} ${y - 3}h32.5q1.5 0 1.5 1.5v3.8q0 1.5 -1.5 1.5h-32.5z" fill="#e9b673" stroke="#8a5a2a" stroke-width=".3"/>`;
     for (let k = 0; k < S; k++) s += `<rect x="${x + 10.35 + k * passo}" y="${y - 2.9}" width="1.3" height="6.6" fill="#a96f35"/>`;
-    lug.forEach(([lx, furo], k) => {
-      const c = ROUPA[(k + i * 3) % ROUPA.length], l = 1.25, h = 27 + (k * 7 + i * 5) % 9, arame = furo || t === 'Arame';
-      s += `<path d="M${lx} ${y + (furo ? -2.4 : -3.4)}v${furo ? 9.6 : 10.6}" stroke="${arame ? '#777' : '#111'}" stroke-width="${arame ? .45 : .95}"/><path d="M${lx} ${y + 6}L${lx + l} ${y + 9.5}L${lx + l * 1.25} ${y + 9 + h}H${lx - l * 1.25}L${lx - l} ${y + 9.5}z" fill="${c}" stroke="#000" stroke-opacity=".25" stroke-width=".25"/>`;
-    });
+    for (let k = 0; k < S; k++) {
+      const lx = x + 11 + k * passo, c = ROUPA[(k + i * 3) % ROUPA.length], l = 1.25, h = 27 + (k * 7 + i * 5) % 9, arame = (k + i) % 2;
+      s += `<path d="M${lx} ${y - 3.4}v10.6" stroke="${arame ? '#777' : '#111'}" stroke-width="${arame ? .45 : .95}"/><path d="M${lx} ${y + 6}L${lx + l} ${y + 9.5}L${lx + l * 1.25} ${y + 9 + h}H${lx - l * 1.25}L${lx - l} ${y + 9.5}z" fill="${c}" stroke="#000" stroke-opacity=".25" stroke-width=".25"/>`;
+    }
   }
   $('planta').setAttribute('viewBox', `0 0 ${col * W} ${lin * H}`); $('planta').innerHTML = s;
-  $('rt').textContent = `${n === 1 ? 'Em 1 suporte cabem' : `Em ${n} suportes cabem`} até ${tot} cabides${t === 'Os dois' ? `: ${n * S} de plástico e ${n * F} de arame` : ''}.`;
+  $('rt').textContent = `${n === 1 ? 'Em 1 suporte cabem' : `Em ${n} suportes cabem`} até ${tot} cabides.`;
 };
 const simula = { bike: simulaBike, roupas: simulaRoupas }[sim?.dataset.sim];
 if (sim) {
-  $('tipos').innerHTML = sim.dataset.sim === 'bike' ? opc('tipo', Object.keys(BIKES), 'Estrada') : opc('tipo', ['Plástico', 'Arame', 'Os dois'], 'Os dois');
+  if ($('tipos')) $('tipos').innerHTML = opc('tipo', Object.keys(BIKES), 'Estrada');
   sim.addEventListener('input', simula);
 }
 
