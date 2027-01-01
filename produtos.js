@@ -130,8 +130,8 @@ const PRODUTOS = [
     curto: 'Proteções de couro',
     resumo: 'Quatro proteções de couro para o suporte dobrável de bike da Garra. Troque quando gastarem.',
     foto: ['couros.jpg', 'Quatro proteções de couro marrom sobre uma base redonda de madeira com a garra gravada', '50% 45%'],
-    preco: 'R$ 49,90',
-    valor: 49.90,
+    preco: 'R$ 34,90',
+    valor: 34.90,
     caixa: { altura: 5, largura: 12, comprimento: 17, peso: 0.2 }, // estimado: confirme pesando o pacote pronto
     aviso: 'Vem com 4 proteções. Servem só no suporte dobrável para bike da Garra.',
     confirma: 'as proteções de couro servem só no suporte dobrável para bike da Garra',
