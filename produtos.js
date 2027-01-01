@@ -52,9 +52,9 @@ const PRODUTOS = [
     },
     video: {
       titulo: 'A peça de verdade, abrindo e travando na mão',
-      texto: 'O vídeo mostra uma peça com a proteção de couro anterior. A de agora é a das fotos. O giro e a trava são os mesmos.',
-      arquivo: 'video.mp4', capa: 'video.jpg', segundos: 22.7,
-      momentos: [[0, 'Solta o manípulo'], [2.4, 'O braço gira e encosta na parede'], [6, 'Aberto, o manípulo desce e trava'], [20.3, 'Solta de novo e recolhe']]
+      texto: 'Abre, trava, segura a bike e recolhe. Toque em um momento para ir direto até ele.',
+      arquivo: 'video-suporte.mp4', capa: 'video-suporte.jpg', segundos: 22.6,
+      momentos: [[0, 'Recolhido, rente à parede'], [2.8, 'Abre e trava o primeiro braço'], [5.7, 'Abre e trava o segundo'], [8.5, 'Recebe a bike'], [12.4, 'A bike fica pendurada'], [17, 'Recolhe de novo']]
     },
     simulador: 'bike',                      // "quantas cabem": bike ou roupas
     duvidas: [
@@ -108,8 +108,8 @@ const PRODUTOS = [
     video: {
       titulo: 'A mesma trava, abrindo na mão',
       texto: 'O vídeo mostra o suporte de bike. A base, o giro e a trava são iguais neste.',
-      arquivo: 'video.mp4', capa: 'video.jpg', segundos: 22.7,
-      momentos: [[0, 'Solta o manípulo'], [2.4, 'O braço gira e encosta na parede'], [6, 'Aberto, o manípulo desce e trava'], [20.3, 'Solta de novo e recolhe']]
+      arquivo: 'video-suporte.mp4', capa: 'video-suporte.jpg', segundos: 22.6,
+      momentos: [[0, 'Recolhido, rente à parede'], [2.8, 'Abre e trava o primeiro braço'], [5.7, 'Abre e trava o segundo'], [8.5, 'Recebe a bike'], [12.4, 'A bike fica pendurada'], [17, 'Recolhe de novo']]
     },
     simulador: 'roupas', sulcos: 7,
     duvidas: [
